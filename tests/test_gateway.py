@@ -1,0 +1,71 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.document_gateway import extract_text, validate_url
+from app.main import app
+from app.ingestion import upsert_document
+
+
+def test_txt_extraction_and_draft(tmp_path):
+    text=extract_text("notice.txt","text/plain",b"IIT Hyderabad fee notice 2027")
+    assert "IIT Hyderabad" in text
+
+
+def test_reject_disallowed_domain():
+    with pytest.raises(ValueError):
+        validate_url("https://example.com/page")
+
+
+def test_upload_requires_campus_token(tmp_path):
+    client=TestClient(app)
+    response=client.post(
+        "/documents/upload",
+        data={"tenant_id":"campus_iit_hyderabad","title":"Fee Notice","department":"Finance & Accounts"},
+        files={"file":("notice.txt",b"IIT Hyderabad tuition notice","text/plain")},
+        headers={"X-Admin-Token":"wrong-token"},
+    )
+    assert response.status_code==403
+
+
+def test_upload_and_publish_draft(tmp_path):
+    client=TestClient(app)
+    token="iit-hyderabad-demo-admin"
+    response=client.post(
+        "/documents/upload",
+        data={"tenant_id":"campus_iit_hyderabad","title":"Fee Notice","department":"Finance & Accounts","effective_date":"2026-12-30","expiry_date":"2027-12-31"},
+        files={"file":("notice.txt",b"IIT Hyderabad tuition fee is published for review.","text/plain")},
+        headers={"X-Admin-Token":token},
+    )
+    assert response.status_code==200
+    imported=response.json()
+    assert imported["status"]=="DRAFT"
+    publish=client.post(
+        f"/documents/campus_iit_hyderabad/{imported['doc_id']}/publish",
+        headers={"X-Admin-Token":token},
+    )
+    assert publish.status_code==200
+    assert publish.json()["status"]=="ACTIVE"
+
+
+@pytest.mark.asyncio
+async def test_iith_fee_mismatch_abstains(tmp_path):
+    from app.pipeline import CampusSystem
+    system=CampusSystem(str(tmp_path/"iith.db"))
+    from seed_data import seed
+    seed(str(tmp_path/"iith.db"))
+    result=await system.query("campus_iit_hyderabad","fees for 2025 student in jan-apr 2027")
+    assert result["mode"]=="LOW_CONFIDENCE_ROUTED"
+
+
+@pytest.mark.asyncio
+async def test_iith_hostel_answer_is_relevant(tmp_path):
+    from app.pipeline import CampusSystem
+    from seed_data import seed
+    db=str(tmp_path/"iith.db")
+    seed(db)
+    from app.ingestion import upsert_document
+    upsert_document(db,{"tenant_id":"campus_iit_hyderabad","doc_id":"iith-hostel","title":"IITH Hostel Rules","department":"Hostel Office","url":"https://iith.ac.in/hostel","content":"Hostel accommodation is required for students. Visitors must enter the visitors' book.","effective_date":"2026-12-30","expiry_date":"2027-12-31","owner_id":"iit-hyderabad-admin","status":"ACTIVE","facts":{}})
+    system=CampusSystem(db)
+    result=await system.query("campus_iit_hyderabad","What is hostel accommodation rule")
+    assert result["mode"]=="RAG_GENERATED"
+    assert any("hostel" in c["title"].lower() for c in result["citations"])

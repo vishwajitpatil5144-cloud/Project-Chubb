@@ -1,0 +1,21 @@
+# Tasks
+
+| ID | Phase | Priority | Status | Verify |
+|---|---|---|---|---|
+| T0-1 | 0 | MUST | done | Skeleton and living files created |
+| T0-2 | 0 | MUST | done | Python 3.12 dependencies import |
+| T0-3 | 0 | MUST | in progress | Check Unstop submission time and format before Phase 7 |
+| T1-1 | 1 | MUST | done | Seeding twice is idempotent |
+| T2-1 | 2 | MUST | done | 16 offline tests pass |
+| T3-1 | 3 | MUST | done | Chaos and expiry tests pass |
+| T4-1 | 4 | MUST | done | Routing and wrong-campus auth pass |
+| T5-1 | 5 | SHOULD | done | Streamlit UI booted on port 8501 |
+| T6-1 | 6 | MUST | done | 40-query evaluation and 1,000-request load recorded |
+| T7-1 | 7 | MUST | done | Documents and live-twist responses updated |
+| T7-2 | 7 | MUST | done | Live Gemini query returned RAG_GENERATED with citations |
+| T7-3 | 7 | MUST | done | PDF/DOCX/TXT/HTML gateway dependencies and DRAFT publish flow verified |
+| T7-4 | 7 | SHOULD | open | Replace placeholder iith.ac.in allowlist with exact approved URLs/pages |
+| T7-5 | 7 | MUST | done | Official IIT Hyderabad URL catalog imported; 13 success, 1 size rejection |
+| T7-6 | 7 | SHOULD | open | Handle handbook PDF above 5 MB and publish reviewed Jan-Apr 2027 calendar |
+| T7-7 | 7 | MUST | done | Irrelevant retrieval fixed; 22 tests pass; IIT queries sampled |
+| T7-8 | 7 | MUST | done | Runtime and UI restricted to IIT Hyderabad only |

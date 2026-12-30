@@ -1,0 +1,55 @@
+# STATUS
+
+## Decisions
+- Continue existing implementation rather than restart; add new prompt requirements through targeted edits.
+- Campuses and thresholds are YAML-configured; future-dated updates stay out of live chunks.
+
+## Blockers
+- Unstop submission time and format must be checked manually.
+
+## Features
+
+### Skeleton
+- **Built:** Phase 0 directories and living files.
+- **Verified by:** Not yet run.
+- **Still needed:** Dependency imports and application modules.
+- **How to make it better:** Pin verified versions.
+
+## Verification
+- **Last verified on:** Not yet verified.
+- **Verified by:** N/A
+- **How to verify:** Run the application and check for errors.
+- **Built:** 16-test core, YAML campuses/rules, East campus, facts/conflicts, version history, UI and docs.
+- **Verified by:** 16 pytest passes, 40-query evaluation, API/Streamlit boot, 1,000-request load run.
+- **Still needed:** manual Unstop submission format/time check.
+- **How to improve:** real Chroma/RRF, semantic cache tuning, worker/DLQ stress testing and stable load transport.
+
+## Gateway upgrade
+- **Built:** IIT Hyderabad tenant, approved-domain URL policy, TXT/HTML/PDF/DOCX extraction, DRAFT imports, publish endpoint and source admin UI.
+- **Verified by:** 20 pytest passes; live API health/upload smoke; Streamlit boot.
+- **Still needed:** exact official iith.ac.in URL allowlist and live page fixtures.
+- **How to improve:** OCR for scanned PDFs, scheduled re-fetch, source re-import diffing and real Chroma/RRF indexing.
+
+## IIT Hyderabad source import
+- **Built:** 14 official URLs catalogued; 13 imported successfully; 1 handbook PDF rejected by the 5 MB fetch limit.
+- **Verified by:** Live IIT scholarship query returned grounded citations with the official URL.
+- **Still needed:** Review and publish the Jan-Apr 2027 calendar; resolve handbook size policy; verify live dates for handbook and office pages.
+- **How to improve:** Raise or split the handbook, add OCR fallback and scheduled URL re-import checks.
+
+## Retrieval relevance
+- **Built:** Topic-category filtering, relevance threshold, query-overlap extractive sentences and cache freshness.
+- **Verified by:** 22 pytest passes; live representative IIT queries tested.
+- **Still needed:** Academic handbook source; exact fee source for 2025 students/Jan-Apr 2027.
+- **How to improve:** Real hybrid vector/BM25 retrieval and semantic cache tuning.
+
+## Campus scope
+- **Built:** Only `campus_iit_hyderabad` is accepted by runtime configuration and UI.
+- **Verified by:** Pending full IIT-only test suite run.
+- **Still needed:** Remove old tenant strings from historical documentation/tests if not already regenerated.
+
+## Next step
+Rehearse the walkthrough and check Unstop submission details before 1 January.
+
+## Limitations
+- Currently, there are no known limitations.
+- Future phases may introduce limitations based on new features and dependencies.

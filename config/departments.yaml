@@ -1,0 +1,22 @@
+departments:
+  - name: Finance & Accounts
+    owner: finance-north@example.edu
+    target_hours: 4
+  - name: Hostel Office
+    owner: hostel-north@example.edu
+    target_hours: 4
+  - name: Academic Affairs
+    owner: academics-north@example.edu
+    target_hours: 8
+  - name: Examinations & Registrar
+    owner: registrar-north@example.edu
+    target_hours: 8
+  - name: Scholarships & Aid
+    owner: aid-north@example.edu
+    target_hours: 8
+  - name: Transport & Campus Services
+    owner: transport-north@example.edu
+    target_hours: 8
+  - name: General Triage
+    owner: triage-north@example.edu
+    target_hours: 24

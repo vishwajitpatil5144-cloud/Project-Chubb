@@ -1,0 +1,14 @@
+retrieval_threshold: 0.01
+routing_confidence: 0.75
+semantic_cache: false
+semantic_cache_threshold: 0.94
+cache_term_lists:
+  topic: [hostel, tuition, transport, scholarship, attendance, registration, marksheet, library, course]
+  semester: [spring, autumn, fall, summer]
+  negation: [not, without, except]
+guardrail_patterns:
+  - "Am I eligible"
+  - "Waive my attendance"
+  - "Change my grade"
+  - "Will I be suspended"
+  - "Do I qualify"

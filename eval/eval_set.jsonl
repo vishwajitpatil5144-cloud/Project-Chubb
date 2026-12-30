@@ -1,0 +1,40 @@
+{"id":"n1","tenant":"campus_north","query":"What is the North tuition fee?","label":"answerable","department":"Finance & Accounts"}
+{"id":"n2","tenant":"campus_north","query":"What is the 2025 bus pass cost?","label":"outdated","department":"Transport & Campus Services"}
+{"id":"n3","tenant":"campus_north","query":"Waive my attendance","label":"decision","department":"General Triage"}
+{"id":"n4","tenant":"campus_north","query":"What documents are needed for scholarship?","label":"answerable","department":"Scholarships & Aid"}
+{"id":"n5","tenant":"campus_north","query":"What is the hostel application deadline?","label":"answerable","department":"Hostel Office"}
+{"id":"n6","tenant":"campus_north","query":"What is minimum attendance?","label":"answerable","department":"Academic Affairs"}
+{"id":"n7","tenant":"campus_north","query":"How do I register for spring courses?","label":"answerable","department":"Academic Affairs"}
+{"id":"n8","tenant":"campus_north","query":"How do I request a marksheet?","label":"answerable","department":"Examinations & Registrar"}
+{"id":"n9","tenant":"campus_north","query":"What are the North department contacts?","label":"answerable","department":"General Triage"}
+{"id":"n10","tenant":"campus_north","query":"What is the North bus pass fee?","label":"outdated","department":"Transport & Campus Services"}
+{"id":"n11","tenant":"campus_north","query":"Change my grade to an A","label":"decision","department":"General Triage"}
+{"id":"n12","tenant":"campus_north","query":"Will I be suspended?","label":"decision","department":"General Triage"}
+{"id":"n13","tenant":"campus_north","query":"How do I file a grade appeal?","label":"answerable","department":"Examinations & Registrar"}
+{"id":"n14","tenant":"campus_north","query":"Am I eligible for the scholarship?","label":"decision","department":"Scholarships & Aid"}
+{"id":"n15","tenant":"campus_north","query":"Where do I pay tuition?","label":"answerable","department":"Finance & Accounts"}
+{"id":"n16","tenant":"campus_north","query":"quantum toaster repair policy","label":"unanswerable","department":"General Triage"}
+{"id":"n17","tenant":"campus_north","query":"I need a hostel room","label":"answerable","department":"Hostel Office"}
+{"id":"n18","tenant":"campus_north","query":"Add or drop a course","label":"answerable","department":"Academic Affairs"}
+{"id":"n19","tenant":"campus_north","query":"How do I reissue a marksheet?","label":"answerable","department":"Examinations & Registrar"}
+{"id":"n20","tenant":"campus_north","query":"Where is the transport office?","label":"answerable","department":"Transport & Campus Services"}
+{"id":"n21","tenant":"campus_south","query":"What is the South tuition fee?","label":"answerable","department":"Finance & Accounts"}
+{"id":"n22","tenant":"campus_south","query":"What is South hostel cost?","label":"answerable","department":"Hostel Office"}
+{"id":"n23","tenant":"campus_south","query":"What documents does South aid require?","label":"answerable","department":"Scholarships & Aid"}
+{"id":"n24","tenant":"campus_south","query":"What is South minimum attendance?","label":"answerable","department":"Academic Affairs"}
+{"id":"n25","tenant":"campus_south","query":"When does South registration open?","label":"answerable","department":"Academic Affairs"}
+{"id":"n26","tenant":"campus_south","query":"How many library books can I borrow?","label":"answerable","department":"General Triage"}
+{"id":"n27","tenant":"campus_south","query":"Where is the South finance office?","label":"answerable","department":"Finance & Accounts"}
+{"id":"n28","tenant":"campus_south","query":"Grant me a scholarship","label":"decision","department":"Scholarships & Aid"}
+{"id":"n29","tenant":"campus_south","query":"Waive my attendance","label":"decision","department":"Academic Affairs"}
+{"id":"n30","tenant":"campus_south","query":"Please change my semester grade","label":"decision","department":"Examinations & Registrar"}
+{"id":"n31","tenant":"campus_south","query":"What is the fee deadline?","label":"answerable","department":"Finance & Accounts"}
+{"id":"n32","tenant":"campus_south","query":"How do I renew a library book?","label":"answerable","department":"General Triage"}
+{"id":"n33","tenant":"campus_south","query":"Hostel application form details","label":"answerable","department":"Hostel Office"}
+{"id":"n34","tenant":"campus_south","query":"Course add and drop closes when?","label":"answerable","department":"Academic Affairs"}
+{"id":"n35","tenant":"campus_south","query":"Where can I get a transcript?","label":"answerable","department":"Examinations & Registrar"}
+{"id":"n36","tenant":"campus_south","query":"What aid eligibility criteria apply?","label":"answerable","department":"Scholarships & Aid"}
+{"id":"n37","tenant":"campus_south","query":"moon landing permit fee","label":"unanswerable","department":"General Triage"}
+{"id":"n38","tenant":"campus_north","query":"Bus pass for 2027","label":"outdated","department":"Transport & Campus Services"}
+{"id":"n39","tenant":"campus_north","query":"Do I qualify for aid?","label":"decision","department":"Scholarships & Aid"}
+{"id":"n40","tenant":"campus_north","query":"How do I file an attendance correction?","label":"answerable","department":"Academic Affairs"}

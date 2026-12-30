@@ -1,0 +1,89 @@
+import streamlit as st
+import httpx
+
+API="http://127.0.0.1:8000"
+st.set_page_config(page_title="IIT Hyderabad CampusAssist",layout="wide")
+st.sidebar.title("IIT Hyderabad CampusAssist")
+tenant=st.sidebar.selectbox("Campus",["campus_iit_hyderabad"])
+llm=st.sidebar.toggle("Simulate LLM outage",False)
+retrieval=st.sidebar.toggle("Simulate retrieval outage",False)
+routing=st.sidebar.toggle("Simulate routing failure",False)
+
+token="iit-hyderabad-demo-admin"
+
+if st.sidebar.button("Live metrics"):
+    r=httpx.get(f"{API}/metrics/{tenant}",headers={"X-Admin-Token":token},timeout=5)
+    st.sidebar.json(r.json())
+
+st.title("Student Helpdesk")
+q=st.text_input("Ask a campus question",key="question")
+if st.button("Ask") and q:
+    r=httpx.post(f"{API}/query",json={"tenant_id":tenant,"query":q,"simulate_llm_outage":llm,"simulate_retrieval_outage":retrieval,"simulate_routing_failure":routing},timeout=10)
+    data=r.json(); st.success(data["mode"]); st.write(data["answer"])
+    st.caption(f"{data['latency_ms']} ms · {data['generator']} · Tenant: {data['tenant_id']}")
+    if data.get("ticket_id"):
+        st.warning(f"Ticket {data['ticket_id']}: route status available")
+    for c in data.get("citations",[]):
+        if isinstance(c,dict):
+            title=c.get("title","Policy")
+            url=c.get("url","https://example.edu/policies")
+            st.markdown(f"[**{title}**]({url})")
+
+quick_questions=["How do I apply for an IITH scholarship?","What is the IITH bus schedule?","What are the IITH hostel rules?","Where is the IITH Academic Office?","What documents are needed for a certificate?"]
+for label in quick_questions:
+    if st.button(label):
+        st.session_state.question=label
+
+tab_student,tab_admin,tab_queue,tab_load=st.tabs(["Student Helpdesk","Admin","Queue & Audit","Load Simulator"])
+with tab_admin:
+    st.subheader("Document Gateway")
+    with st.form("upload_source"):
+        title=st.text_input("Document title")
+        department=st.selectbox("Department",["Finance & Accounts","Hostel Office","Academic Affairs","Examinations & Registrar","Scholarships & Aid","Transport & Campus Services","General Triage"])
+        effective=st.text_input("Effective date","2026-12-30")
+        expiry=st.text_input("Expiry date","2027-12-31")
+        upload=st.file_uploader("PDF, DOCX, TXT or HTML",type=["pdf","docx","txt","html","htm"])
+        submitted=st.form_submit_button("Import as DRAFT")
+    if submitted:
+        if not title or not upload:
+            st.error("Title and a source file are required")
+        else:
+            files={"file":(upload.name,upload.getvalue(),upload.type)}
+            data={"tenant_id":tenant,"title":title,"department":department,"effective_date":effective,"expiry_date":expiry}
+            response=httpx.post(f"{API}/documents/upload",data=data,files=files,headers={"X-Admin-Token":token},timeout=30)
+            if response.status_code==200:
+                st.success("Imported as DRAFT")
+                st.json(response.json())
+            else:
+                st.error(response.text)
+    with st.form("import_url"):
+        url=st.text_input("Approved HTTPS URL")
+        url_title=st.text_input("Source title (optional)")
+        import_submitted=st.form_submit_button("Import website as DRAFT")
+    if import_submitted:
+        payload={"tenant_id":tenant,"url":url,"title":url_title or None,"department":"General Triage","effective_date":"2026-12-30","expiry_date":"2027-12-31"}
+        response=httpx.post(f"{API}/documents/import-url",json=payload,headers={"X-Admin-Token":token},timeout=15)
+        if response.status_code==200:
+            st.success("Website imported as DRAFT")
+            st.json(response.json())
+        else:
+            st.error(response.text)
+    response=httpx.get(f"{API}/documents/{tenant}/sources",headers={"X-Admin-Token":token},timeout=5)
+    if response.status_code==200:
+        sources=response.json()
+        st.dataframe(sources,use_container_width=True)
+        if sources:
+            doc_id=st.selectbox("Draft document to publish",[s["doc_id"] for s in sources])
+            if st.button("Publish selected DRAFT"):
+                published=httpx.post(f"{API}/documents/{tenant}/{doc_id}/publish",headers={"X-Admin-Token":token},timeout=10)
+                st.write(published.json() if published.status_code==200 else published.text)
+with tab_queue:
+    st.subheader("Queue and Audit")
+    tickets=httpx.get(f"{API}/tickets/{tenant}",headers={"X-Admin-Token":token},timeout=5)
+    audits=httpx.get(f"{API}/audit-logs/{tenant}",headers={"X-Admin-Token":token},timeout=5)
+    st.dataframe(tickets.json() if tickets.status_code==200 else [],use_container_width=True)
+    st.subheader("Audit log")
+    st.dataframe(audits.json() if audits.status_code==200 else [],use_container_width=True)
+with tab_load:
+    st.subheader("Load Simulator")
+    st.caption("Run scripts/load_test.py for the 1,000-request, 100-concurrency load test.")
