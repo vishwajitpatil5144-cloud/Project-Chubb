@@ -1,4 +1,4 @@
-retrieval_threshold: 0.01
+retrieval_threshold: 0.25
 routing_confidence: 0.75
 semantic_cache: false
 semantic_cache_threshold: 0.94

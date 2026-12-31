@@ -1,63 +1,60 @@
+import json
 import re
+import numpy as np
 from rank_bm25 import BM25Okapi
 from app.db import connect, active_documents
+from app.embeddings import encode
+from app.config import RETRIEVAL_THRESHOLD
 
-STOP={"what","is","the","for","and","to","of","in","at","how","do","i","an","a","with","from","can","are","does","apply","fee","fees","student","students","semester"}
-CATEGORY_DOCS={
- "fee":("fees","fee","tuition","payment","semester"),
- "hostel":("hostel","accommodation","dining","room","warden"),
- "scholarship":("scholarship","aid","fund","fellowship","nsp"),
- "transport":("transport","bus","schedule","shuttle"),
- "certificate":("certificate","marksheet","transcript","document","registrar"),
- "registration":("registration","attendance","calendar","academic","course","handbook"),
- "forms":("forms","office","contact"),
-}
 
-def search(db_path, tenant, query, limit=4):
-    q=query.lower()
+def cosine_similarity(a,b):
+    return float(np.dot(a,b)/(np.linalg.norm(a)*np.linalg.norm(b)+1e-12))
+
+
+def search(db_path,tenant,query,limit=4):
+    active={d["doc_id"] for d in active_documents(db_path,tenant)}
     with connect(db_path) as con:
         rows=con.execute("SELECT * FROM chunks WHERE tenant_id=?",(tenant,)).fetchall()
-    if not rows:
-        return []
-    active={d["doc_id"] for d in active_documents(db_path,tenant)}
-    category=None
-    for name,terms in CATEGORY_DOCS.items():
-        if any(term in q for term in terms):
-            category=name
-            break
-    if not category:
-        return []
-
-    allowed_categories={
-        "fee":("iith-fee","fee","fees","tuition"),
-        "hostel":("iith-hostel","hostel","accommodation"),
-        "scholarship":("iith-scholarship","scholarship","aid"),
-        "transport":("iith-transport","transport","bus"),
-        "certificate":("iith-certificate","certificate","marksheet","registrar"),
-        "registration":("iith-calendar","iith-academic","calendar","registration","attendance"),
-        "forms":("iith-office","iith-forms","office","forms","contact"),
-    }
-    if category:
-        hints=allowed_categories[category]
-        rows=[r for r in rows if r["doc_id"] in active and (r["doc_id"] in hints or any(h in r["doc_id"] for h in hints) or any(h in r["title"].lower() for h in hints))]
-    else:
-        rows=[r for r in rows if r["doc_id"] in active]
+    rows=[r for r in rows if r["doc_id"] in active]
     if not rows:
         return []
 
-    qterms={t for t in re.findall(r"[a-z0-9]+",q) if t not in STOP and len(t)>2}
+    query_vector=encode([query])[0]
+    vector_scores=[]
+    bm25_scores=[]
     corpus=[re.findall(r"[a-z0-9]+",r["content"].lower()) for r in rows]
     bm25=BM25Okapi(corpus)
-    bm_scores=bm25.get_scores(re.findall(r"[a-z0-9]+",q))
-    ranked=[]
-    for row,bm in zip(rows,bm_scores):
-        cterms={t for t in re.findall(r"[a-z0-9]+",row["content"].lower()) if t not in STOP and len(t)>2}
-        overlap=len(qterms & cterms)/max(len(qterms),1)
-        title_overlap=sum(term in row["title"].lower() for term in qterms)/max(len(qterms),1)
-        score=min(1.0,overlap*0.65+title_overlap*0.35+float(bm)/100.0)
-        ranked.append((dict(row),score,row["doc_id"] in active))
-    ranked.sort(key=lambda x:x[1],reverse=True)
-    ranked=ranked[:limit]
-    if not ranked or ranked[0][1]<0.12:
-        return []
-    return ranked
+    bm_scores=bm25.get_scores(re.findall(r"[a-z0-9]+",query.lower()))
+
+    with connect(db_path) as con:
+        embeddings={r["chunk_id"]:json.loads(r["embedding"]) for r in con.execute("SELECT chunk_id,embedding FROM chunk_embeddings WHERE tenant_id=?",(tenant,)).fetchall()}
+    missing=[row for row in rows if row["chunk_id"] not in embeddings]
+    if missing:
+        vectors=encode([row["content"] for row in missing])
+        with connect(db_path) as con:
+            for row,vector in zip(missing,vectors):
+                embeddings[row["chunk_id"]]=vector.tolist()
+                con.execute("INSERT OR REPLACE INTO chunk_embeddings(tenant_id,chunk_id,embedding) VALUES(?,?,?)",(tenant,row["chunk_id"],json.dumps(vector.tolist())))
+
+    for index,row in enumerate(rows):
+        vector=embeddings.get(row["chunk_id"])
+        cosine=cosine_similarity(query_vector,np.asarray(vector,dtype=np.float32)) if vector else 0.0
+        vector_scores.append((index,cosine))
+        bm25_scores.append((index,float(bm_scores[index])))
+
+    vector_ranked=sorted(vector_scores,key=lambda item:item[1],reverse=True)
+    bm_ranked=sorted(bm25_scores,key=lambda item:item[1],reverse=True)
+    rrf={}
+    for rank,(index,_score) in enumerate(vector_ranked,start=1):
+        rrf[index]=rrf.get(index,0.0)+1.0/(60+rank)
+    for rank,(index,_score) in enumerate(bm_ranked,start=1):
+        rrf[index]=rrf.get(index,0.0)+1.0/(60+rank)
+
+    ranked=sorted(rrf,key=lambda index:rrf[index],reverse=True)[:limit]
+    results=[]
+    cosine_by_index={index:score for index,score in vector_scores}
+    for index in ranked:
+        cosine=cosine_by_index[index]
+        if cosine>=RETRIEVAL_THRESHOLD:
+            results.append((dict(rows[index]),cosine,True))
+    return results

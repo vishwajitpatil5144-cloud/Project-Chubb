@@ -24,6 +24,7 @@ def init_db(db_path=DB_PATH):
         CREATE TABLE IF NOT EXISTS document_versions(tenant_id TEXT,doc_id TEXT,title TEXT,department TEXT,url TEXT,content TEXT,effective_date TEXT,expiry_date TEXT,version INTEGER,status TEXT,owner_id TEXT,content_hash TEXT,facts TEXT,PRIMARY KEY(tenant_id,doc_id,version));
         CREATE TABLE IF NOT EXISTS corpus(tenant_id TEXT PRIMARY KEY,corpus_version INTEGER NOT NULL DEFAULT 1);
         CREATE TABLE IF NOT EXISTS chunks(tenant_id TEXT,chunk_id TEXT,doc_id TEXT,title TEXT,content TEXT,PRIMARY KEY(tenant_id,chunk_id));
+        CREATE TABLE IF NOT EXISTS chunk_embeddings(tenant_id TEXT,chunk_id TEXT,embedding TEXT,PRIMARY KEY(tenant_id,chunk_id));
         CREATE TABLE IF NOT EXISTS cache(tenant_id TEXT,query_norm TEXT,answer TEXT,citations TEXT,doc_versions TEXT,corpus_version INTEGER,embedding TEXT,created_at TEXT,PRIMARY KEY(tenant_id,query_norm));
         CREATE TABLE IF NOT EXISTS tickets(tenant_id TEXT,ticket_id TEXT,reason TEXT,query TEXT,context_summary TEXT,attached_docs TEXT,department TEXT,confidence REAL,status TEXT,retry_count INTEGER DEFAULT 0,next_attempt_at TEXT,created_at TEXT,updated_at TEXT,PRIMARY KEY(tenant_id,ticket_id));
         CREATE TABLE IF NOT EXISTS audit(tenant_id TEXT,action TEXT,details TEXT,created_at TEXT);

@@ -183,3 +183,16 @@ def test_published_bus_sheet_pattern():
     raw="""<iframe src='https://docs.google.com/spreadsheets/d/e/2PACX-1v123/pubhtml?widget=true&amp;headers=false'></iframe>"""
     found=find_published_sheet(raw)
     assert found and "pubhtml" in found
+
+
+def test_semantic_retrieval_paraphrase_and_abstention(tmp_path):
+    from app.db import init_db
+    from app.ingestion import upsert_document
+    from app.retrieval import search
+    db=str(tmp_path/"retrieval.db")
+    init_db(db)
+    upsert_document(db,{"tenant_id":"campus_iit_hyderabad","doc_id":"iith-office","title":"IITH Academic Office","department":"Academic Affairs","url":"https://iith.ac.in/academics/","content":"The Academic Office is in Room G003, Administration Block, Kandi.","effective_date":"2026-12-30","expiry_date":"2027-12-31","owner_id":"iit-hyderabad-admin","status":"ACTIVE","facts":{}})
+    relevant=search(db,"campus_iit_hyderabad","Where can I find the acadamic affirs office?")
+    unrelated=search(db,"campus_iit_hyderabad","Who won the cricket match yesterday?")
+    assert relevant and relevant[0][2]
+    assert unrelated==[]

@@ -58,12 +58,17 @@ def upsert_document(db_path,doc):
         if effective:
             con.execute("INSERT OR REPLACE INTO documents(tenant_id,doc_id,title,department,url,content,effective_date,expiry_date,version,status,owner_id,content_hash,facts) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",(
                 doc["tenant_id"],doc["doc_id"],doc["title"],doc["department"],doc["url"],doc["content"],doc["effective_date"],doc["expiry_date"],version,doc["status"],doc["owner_id"],content_hash,facts))
+            con.execute("DELETE FROM chunk_embeddings WHERE tenant_id=? AND chunk_id IN (SELECT chunk_id FROM chunks WHERE tenant_id=? AND doc_id=?)",(doc["tenant_id"],doc["tenant_id"],doc["doc_id"]))
             con.execute("DELETE FROM chunks WHERE tenant_id=? AND doc_id=?",(doc["tenant_id"],doc["doc_id"]))
             if doc["status"]=="ACTIVE":
                 for i,chunk in enumerate(chunk_text(doc["content"],doc["title"])):
                     cid=f"{doc['doc_id']}:v{version}:{i}"
                     con.execute("INSERT INTO chunks(tenant_id,chunk_id,doc_id,title,content,version) VALUES(?,?,?,?,?,?)",(
                         doc["tenant_id"],cid,doc["doc_id"],doc["title"],chunk,version))
+                    from app.embeddings import encode
+                    vector=encode([chunk])[0]
+                    con.execute("INSERT OR REPLACE INTO chunk_embeddings(tenant_id,chunk_id,embedding) VALUES(?,?,?)",(
+                        doc["tenant_id"],cid,json.dumps(vector.tolist())))
     bump_corpus(db_path,doc["tenant_id"])
     return True,version
 

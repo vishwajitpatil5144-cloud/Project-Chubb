@@ -59,6 +59,12 @@
 - **Still needed:** Add reviewed 2027 fee and updated academics text to fresh-clone seed data.
 - **How to improve:** OCR scanned PDFs and scheduled source refresh.
 
+## T3 retrieval repair
+- **Built:** SQLite chunk embeddings, tenant cosine search, BM25 reciprocal-rank ordering and cosine threshold.
+- **Verified by:** 11 gateway/UI tests, including typo paraphrase and unrelated-query abstention.
+- **Still needed:** Threshold tuning on the real dev/test eval set.
+- **How to improve:** Warm startup loading and embedding batch ingestion.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 

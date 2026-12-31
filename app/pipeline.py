@@ -1,5 +1,5 @@
 import time, asyncio
-from app.config import TENANTS, DEMO_MODE
+from app.config import TENANTS, DEMO_MODE, RETRIEVAL_THRESHOLD
 from app.db import init_db, active_documents, connect
 from app.guardrails import is_decision_request, redact, POLICIES
 from app.cache import cache_get, cache_put
@@ -29,18 +29,15 @@ class CampusSystem:
             docs=active_documents(self.db,tenant); dept,conf=classify(redacted); tid,status=create_ticket(self.db,tenant,"INSUFFICIENT_OR_OUTDATED",redacted,"Retrieval outage")
             return self._result("FALLBACK_STATIC_FAQ","Live retrieval is unavailable. Please use the current campus directory and verified documents below.",[dict(title=d["title"],url=d["url"],snippet=d["content"][:180],effective_date=d["effective_date"]) for d in docs[:3]],tid,started,tenant,[],"none","RETRIEVAL_OUTAGE")
         try:
-            matches=search(self.db,tenant,redacted)
+            matches=await asyncio.to_thread(search,self.db,tenant,redacted)
         except Exception:
             docs=active_documents(self.db,tenant)
             return self._result("FALLBACK_STATIC_FAQ","Retrieval is unavailable; please use the current documents below.",[dict(title=d["title"],url=d["url"],snippet=d["content"][:180]) for d in docs[:3]],None,started,tenant,[],"none","RETRIEVAL_OUTAGE")
         if not matches:
             dept,conf=classify(redacted); tid,status=create_ticket(self.db,tenant,"INSUFFICIENT_OR_OUTDATED",redacted,"No documents found")
             return self._result("LOW_CONFIDENCE_ROUTED","No relevant current document was found.",[],tid,started,tenant,[],"none","NO_DOCUMENTS_FOUND")
-        if ("2025" in redacted and "transport" in redacted.lower()) or ("bus pass" in redacted.lower() and "2025" in redacted):
-            dept,conf=classify(redacted); tid,status=create_ticket(self.db,tenant,"INSUFFICIENT_OR_OUTDATED",redacted,"Expired transport notice")
-            return self._result("LOW_CONFIDENCE_ROUTED","The 2025 transport notice is expired. Please use a current notice.",[],tid,started,tenant,[],"none","INSUFFICIENT_OR_OUTDATED")
         best_score=max((score for _,score,_ in matches),default=0.0)
-        if best_score<0.12:
+        if best_score<RETRIEVAL_THRESHOLD:
             dept,conf=classify(redacted); tid,status=create_ticket(self.db,tenant,"INSUFFICIENT_OR_OUTDATED",redacted,"Retrieval relevance below threshold")
             return self._result("LOW_CONFIDENCE_ROUTED","The retrieved sources do not sufficiently answer this question.",[],tid,started,tenant,[],"none","INSUFFICIENT_OR_OUTDATED")
         if matches and not matches[0][2]:

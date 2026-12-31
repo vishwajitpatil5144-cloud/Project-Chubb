@@ -10,6 +10,7 @@
 | T2-1 | 2 | MUST | done | 16 offline tests pass |
 | T2-EXTRACT | P0 | MUST | done | Main HTML, counters, bus CSV and table-aware PDF extraction verified |
 | T3-1 | 3 | MUST | done | Chaos and expiry tests pass |
+| T3-RETRIEVE | P0 | MUST | done | MiniLM embeddings, cosine threshold and BM25 RRF retrieval verified |
 | T4-1 | 4 | MUST | done | Routing and wrong-campus auth pass |
 | T5-1 | 5 | SHOULD | done | Streamlit UI booted on port 8501 |
 | T6-1 | 6 | MUST | done | 40-query evaluation and 1,000-request load recorded |

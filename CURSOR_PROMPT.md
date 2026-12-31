@@ -134,6 +134,6 @@ Re-check expected values against the source on the day; pages change. Run each w
 P0 questions pass through the running API and UI, tests pass with no API key, a fresh clone seeds and starts using only README commands, and the final report (10 lines at most) lists what works, what does not, and measured numbers.
 
 ## 9. Living notes (update after each task)
-- Current task: T2 complete; next T3 semantic/BM25 retrieval
-- Changes: HTML main/counters, exact bus CSV and PDF table extraction
-- Traps: page data changes; re-check official URLs before submission
+- Current task: T3 complete; next T4 answer generation
+- Changes: MiniLM embeddings, cosine gate and BM25 RRF; typo/unrelated retrieval test passed
+- Traps: do not cache Gemini failures or extractive fallback
