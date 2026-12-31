@@ -65,6 +65,12 @@
 - **Still needed:** Threshold tuning on the real dev/test eval set.
 - **How to improve:** Warm startup loading and embedding batch ingestion.
 
+## T4 answering repair
+- **Built:** Reused Gemini client, startup warm-up, 4-second timeout, offline extractive mode and verified-link fallback.
+- **Verified by:** Full suite 22 passed; outage tests verify fallback.
+- **Still needed:** Live Gemini answer quality and citation prompt verification.
+- **How to improve:** Token-usage metrics and generation concurrency limits.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 

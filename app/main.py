@@ -30,7 +30,13 @@ class QueryIn(BaseModel):
     simulate_routing_failure:bool=False
 
 @app.on_event("startup")
-def startup(): init_db(system.db)
+def startup():
+    init_db(system.db)
+    try:
+        from app.llm import warm_llm
+        warm_llm()
+    except Exception:
+        pass
 
 @app.post("/query")
 async def query_api(body:QueryIn):

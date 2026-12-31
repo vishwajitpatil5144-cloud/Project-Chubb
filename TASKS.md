@@ -12,6 +12,7 @@
 | T3-1 | 3 | MUST | done | Chaos and expiry tests pass |
 | T3-RETRIEVE | P0 | MUST | done | MiniLM embeddings, cosine threshold and BM25 RRF retrieval verified |
 | T4-1 | 4 | MUST | done | Routing and wrong-campus auth pass |
+| T4-ANSWER | P0 | MUST | done | Reused Gemini client, 4-second timeout and fallback no-cache behavior verified |
 | T5-1 | 5 | SHOULD | done | Streamlit UI booted on port 8501 |
 | T6-1 | 6 | MUST | done | 40-query evaluation and 1,000-request load recorded |
 | T7-1 | 7 | MUST | done | Documents and live-twist responses updated |

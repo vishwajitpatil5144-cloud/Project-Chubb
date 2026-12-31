@@ -63,13 +63,17 @@ class CampusSystem:
         if text=="INSUFFICIENT" or not text:
             dept,conf=classify(redacted); tid,status=create_ticket(self.db,tenant,"INSUFFICIENT_OR_OUTDATED",redacted,"Model said insufficient")
             return self._result("LOW_CONFIDENCE_ROUTED","The retrieved information is insufficient.",[],tid,started,tenant,[],"none","INSUFFICIENT_OR_OUTDATED")
-        citations=[]; dvs=[]
+        unique_ids=[]
         for c in chunks[:4]:
+            if c["doc_id"] not in unique_ids:
+                unique_ids.append(c["doc_id"])
+        citations=[]; dvs=[]
+        for doc_id in unique_ids:
             with connect(self.db) as con:
-                d=con.execute("SELECT title,version,effective_date,url FROM documents WHERE tenant_id=? AND doc_id=?",(tenant,c["doc_id"])).fetchone()
+                d=con.execute("SELECT title,version,effective_date,url FROM documents WHERE tenant_id=? AND doc_id=?",(tenant,doc_id)).fetchone()
             if d:
                 citations.append({"title":d["title"],"version":d["version"],"effective_date":d["effective_date"],"url":d["url"]})
-                dvs.append([c["doc_id"],d["version"]])
+                dvs.append([doc_id,d["version"]])
         result=self._result("RAG_GENERATED",text,citations,None,started,tenant,dvs,generator,None)
         if not (DEMO_MODE and any(flags.values())):
             cache_put(self.db,tenant,redacted,text,citations,dvs,cv)
