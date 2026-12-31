@@ -8,6 +8,7 @@
 | T1-1 | 1 | MUST | done | Seeding twice is idempotent |
 | T1-UI | P0 | MUST | done | Streamlit AppTest: every button and quick question works twice |
 | T2-1 | 2 | MUST | done | 16 offline tests pass |
+| T2-EXTRACT | P0 | MUST | done | Main HTML, counters, bus CSV and table-aware PDF extraction verified |
 | T3-1 | 3 | MUST | done | Chaos and expiry tests pass |
 | T4-1 | 4 | MUST | done | Routing and wrong-campus auth pass |
 | T5-1 | 5 | SHOULD | done | Streamlit UI booted on port 8501 |

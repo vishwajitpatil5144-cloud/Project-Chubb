@@ -2,9 +2,12 @@ allowed_domains:
   - iith.ac.in
   - msme.iith.ac.in
   - sites.google.com
+  - docs.google.com
+  - docs.googleusercontent.com
+  - googleusercontent.com
 allowed_scheme: https
 max_upload_bytes: 20971520
-max_fetch_bytes: 5242880
+max_fetch_bytes: 20971520
 fetch_timeout_seconds: 8
 allowed_mime_types:
   - application/pdf

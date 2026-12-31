@@ -1,5 +1,7 @@
 import hashlib
+import html
 import ipaddress
+import re
 import socket
 from pathlib import Path
 from urllib.parse import urlparse
@@ -55,14 +57,34 @@ def validate_url(url):
     return parsed
 
 
-def clean_html(html):
-    soup=BeautifulSoup(html,"lxml")
-    for tag in soup(["script","style","noscript","iframe","svg"]):
+def clean_html(raw_html):
+    soup=BeautifulSoup(raw_html,"lxml")
+    for tag in soup(["script","style","noscript","iframe","svg","nav","header","footer","aside","form"]):
         tag.decompose()
-    for tag in soup.find_all(True):
-        tag.attrs={key:value for key,value in tag.attrs.items() if key in ("href",)}
-    text=" ".join(soup.stripped_strings)
-    return " ".join(text.split())
+
+    counters=[]
+    for counter in soup.select("[data-to]"):
+        value=counter.get("data-to")
+        parent=counter.parent
+        label=""
+        if parent:
+            sibling=parent.find(["span","small"])
+            if sibling:
+                label=sibling.get_text(" ",strip=True)
+        if value:
+            counters.append(f"{label}: {value}" if label else value)
+
+    root=soup.find("main") or soup.find("article") or soup
+    seen=set()
+    lines=[]
+    for line in root.stripped_strings:
+        line=" ".join(line.split())
+        if len(line)>2 and line not in seen:
+            seen.add(line)
+            lines.append(line)
+    if counters:
+        lines.extend(counters)
+    return "\n".join(lines)
 
 
 def extract_text(filename,mime_type,data):
@@ -75,18 +97,12 @@ def extract_text(filename,mime_type,data):
     if suffix in (".html",".htm"):
         return clean_html(data.decode("utf-8",errors="replace"))
     if suffix==".pdf":
-        from pypdf import PdfReader
-        from io import BytesIO
         try:
-            reader=PdfReader(BytesIO(data))
-            if reader.is_encrypted:
-                raise ValueError("Encrypted PDFs are not supported")
-            text="\n".join(page.extract_text() or "" for page in reader.pages)
+            return extract_pdf(data)
         except Exception as exc:
+            if isinstance(exc,ValueError):
+                raise
             raise ValueError("PDF extraction failed") from exc
-        if not text.strip():
-            raise ValueError("PDF has no extractable text; scanned PDFs require OCR")
-        return text
     if suffix==".docx":
         from docx import Document
         from io import BytesIO
@@ -99,6 +115,34 @@ def extract_text(filename,mime_type,data):
             raise ValueError("DOCX has no extractable text")
         return text
     raise ValueError("Unsupported file type")
+
+
+def extract_pdf(data):
+    import pdfplumber
+    from io import BytesIO
+    sections=[]
+    with pdfplumber.open(BytesIO(data)) as pdf:
+        for page_number,page in enumerate(pdf.pages,start=1):
+            page_lines=[]
+            page_text=page.extract_text() or ""
+            if page_text.strip():
+                page_lines.append(page_text.strip())
+            for table in page.extract_tables() or []:
+                if not table:
+                    continue
+                rows=[]
+                for row in table:
+                    values=[str(value).strip() if value is not None else "" for value in row]
+                    if any(values):
+                        rows.append(" | ".join(values))
+                if rows:
+                    page_lines.append("TABLE\n"+"\n".join(rows))
+            if page_lines:
+                sections.append(f"Page {page_number}\n"+"\n".join(page_lines))
+    text="\n\n".join(sections)
+    if not text.strip():
+        raise ValueError("PDF has no extractable text; scanned PDFs require OCR")
+    return text
 
 
 async def fetch_url(url):
@@ -116,17 +160,35 @@ async def fetch_url(url):
         mime=response.headers.get("content-type","text/html").split(";",1)[0].lower()
         title=urlparse(url).hostname
         if mime=="application/pdf" or str(response.url).lower().endswith(".pdf"):
-            from pypdf import PdfReader
-            from io import BytesIO
-            reader=PdfReader(BytesIO(content))
-            if reader.is_encrypted:
-                raise ValueError("Encrypted PDFs are not supported")
-            text="\n".join(page.extract_text() or "" for page in reader.pages)
+            try:
+                text=extract_pdf(content)
+            except Exception as exc:
+                if isinstance(exc,ValueError):
+                    raise
+                raise ValueError("PDF extraction failed") from exc
             title=Path(urlparse(str(response.url)).path).name
         elif mime in ("text/html","application/xhtml+xml"):
+            decoded=content.decode(response.encoding or "utf-8",errors="replace")
             soup=BeautifulSoup(content,"lxml")
             title=soup.title.string.strip() if soup.title and soup.title.string else urlparse(url).hostname
-            text=clean_html(content.decode(response.encoding or "utf-8",errors="replace"))
+            if str(response.url).lower().endswith("/bus_schedule/") or "bus_schedule" in str(response.url).lower():
+                sheet_url=find_published_sheet(decoded)
+                if sheet_url:
+                    validate_url(sheet_url)
+                    if not PUBLISHED_SHEET_PATTERN.match(sheet_url):
+                        raise ValueError("Only the published IITH bus Sheet may be followed")
+                    csv_url=sheet_url.split("/pubhtml",1)[0]+"/pub?output=csv"
+                    validate_url(csv_url)
+                    sheet_response=await client.get(csv_url)
+                    sheet_response.raise_for_status()
+                    validate_url(str(sheet_response.url))
+                    text=sheet_response.text if "text/csv" in sheet_response.headers.get("content-type","") else extract_published_sheet(sheet_response.text)
+                    title="IITH Bus Schedule"
+                    mime="text/csv"
+                else:
+                    text=clean_html(decoded)
+            else:
+                text=clean_html(decoded)
         elif mime.startswith("text/"):
             text=content.decode(response.encoding or "utf-8",errors="replace").strip()
         else:
@@ -138,3 +200,26 @@ async def fetch_url(url):
 
 def content_hash(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+PUBLISHED_SHEET_PATTERN=re.compile(r"^https://docs\.google\.com/spreadsheets/d/e/2PACX-[^/?]+/pubhtml(?:\?.*)?$",re.I)
+
+def extract_published_sheet(raw_html):
+    soup=BeautifulSoup(raw_html,"lxml")
+    rows=[]
+    for table in soup.find_all("table"):
+        for tr in table.find_all("tr"):
+            values=[" ".join(td.get_text(" ",strip=True).split()) for td in tr.find_all(["td","th"])]
+            if any(values):
+                rows.append(" | ".join(values))
+    if not rows:
+        return clean_html(raw_html)
+    return "\n".join(rows)
+
+def find_published_sheet(raw_html):
+    matches=re.findall(r"https://docs\.google\.com/spreadsheets/d/e/2PACX-[^\"'<>\s]+",html.unescape(raw_html))
+    for match in matches:
+        match=html.unescape(match).replace("&amp;","&")
+        if PUBLISHED_SHEET_PATTERN.match(match):
+            return match
+    return None

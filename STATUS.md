@@ -53,6 +53,12 @@
 - **Still needed:** T2 extraction improvements and real source seeding.
 - **How to improve:** Replace remaining example.edu fallbacks and add source preview cards.
 
+## T2 extraction repair
+- **Built:** Main-content HTML cleaning, data-to counter capture, exact bus Sheet CSV extraction and pdfplumber table extraction.
+- **Verified by:** 8 gateway tests and 10 gateway/UI tests; live academics 11,070 chars, bus 6,458 chars, 2027 fee PDF 67,012 chars.
+- **Still needed:** Add reviewed 2027 fee and updated academics text to fresh-clone seed data.
+- **How to improve:** OCR scanned PDFs and scheduled source refresh.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 
