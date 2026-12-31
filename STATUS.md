@@ -47,6 +47,12 @@
 - **Verified by:** Pending full IIT-only test suite run.
 - **Still needed:** Remove old tenant strings from historical documentation/tests if not already regenerated.
 
+## T1 UI crash repair
+- **Built:** Callback-based quick questions and Ask button in the Student tab.
+- **Verified by:** `tests/test_ui.py` — 1 AppTest passed; repeated clicks and quick submissions verified.
+- **Still needed:** T2 extraction improvements and real source seeding.
+- **How to improve:** Replace remaining example.edu fallbacks and add source preview cards.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 

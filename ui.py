@@ -10,31 +10,47 @@ retrieval=st.sidebar.toggle("Simulate retrieval outage",False)
 routing=st.sidebar.toggle("Simulate routing failure",False)
 
 token="iit-hyderabad-demo-admin"
+QUICK_QUESTIONS=[
+    "How do I apply for an IITH scholarship?",
+    "What is the IITH bus schedule?",
+    "What are the IITH hostel rules?",
+    "Where is the IITH Academic Office?",
+    "What documents are needed for a certificate?",
+]
+
+def queue_quick(label):
+    # Callbacks run before widgets, so the text box may take this value.
+    st.session_state.question=label
+    st.session_state.pending_submit=True
+
+def queue_typed():
+    st.session_state.pending_submit=True
 
 if st.sidebar.button("Live metrics"):
     r=httpx.get(f"{API}/metrics/{tenant}",headers={"X-Admin-Token":token},timeout=5)
     st.sidebar.json(r.json())
 
-st.title("Student Helpdesk")
-q=st.text_input("Ask a campus question",key="question")
-if st.button("Ask") and q:
-    r=httpx.post(f"{API}/query",json={"tenant_id":tenant,"query":q,"simulate_llm_outage":llm,"simulate_retrieval_outage":retrieval,"simulate_routing_failure":routing},timeout=10)
-    data=r.json(); st.success(data["mode"]); st.write(data["answer"])
-    st.caption(f"{data['latency_ms']} ms · {data['generator']} · Tenant: {data['tenant_id']}")
-    if data.get("ticket_id"):
-        st.warning(f"Ticket {data['ticket_id']}: route status available")
-    for c in data.get("citations",[]):
-        if isinstance(c,dict):
-            title=c.get("title","Policy")
-            url=c.get("url","https://example.edu/policies")
-            st.markdown(f"[**{title}**]({url})")
-
-quick_questions=["How do I apply for an IITH scholarship?","What is the IITH bus schedule?","What are the IITH hostel rules?","Where is the IITH Academic Office?","What documents are needed for a certificate?"]
-for label in quick_questions:
-    if st.button(label):
-        st.session_state.question=label
-
+st.title("IIT Hyderabad CampusAssist")
 tab_student,tab_admin,tab_queue,tab_load=st.tabs(["Student Helpdesk","Admin","Queue & Audit","Load Simulator"])
+with tab_student:
+    st.subheader("Student Helpdesk")
+    q=st.text_input("Ask a campus question",key="question")
+    st.button("Ask",on_click=queue_typed)
+    for label in QUICK_QUESTIONS:
+        st.button(label,on_click=queue_quick,args=(label,))
+    if st.session_state.pop("pending_submit",False) and q:
+        r=httpx.post(f"{API}/query",json={"tenant_id":tenant,"query":q,"simulate_llm_outage":llm,"simulate_retrieval_outage":retrieval,"simulate_routing_failure":routing},timeout=10)
+        data=r.json()
+        st.success(data["mode"])
+        st.write(data["answer"])
+        st.caption(f"{data['latency_ms']} ms · {data['generator']} · Tenant: {data['tenant_id']}")
+        if data.get("ticket_id"):
+            st.warning(f"Ticket {data['ticket_id']}: route status available")
+        for c in data.get("citations",[]):
+            if isinstance(c,dict):
+                title=c.get("title","Policy")
+                url=c.get("url","https://example.edu/policies")
+                st.markdown(f"[**{title}**]({url})")
 with tab_admin:
     st.subheader("Document Gateway")
     with st.form("upload_source"):
