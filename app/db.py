@@ -1,6 +1,33 @@
 import sqlite3
+import queue
+import threading
+import time
 from contextlib import contextmanager
 from app.config import DB_PATH, today, TENANTS
+
+_metric_queue=queue.Queue()
+_metric_lock=threading.Lock()
+
+def record_metric(db_path,tenant,event,value=1.0):
+    from datetime import datetime, timezone
+    _metric_queue.put((db_path,tenant,event,float(value),datetime.now(timezone.utc).isoformat()))
+
+def flush_metrics(max_items=1000):
+    items=[]
+    for _ in range(max_items):
+        try:
+            items.append(_metric_queue.get_nowait())
+        except queue.Empty:
+            break
+    if not items:
+        return
+    groups={}
+    for db_path,tenant,event,value,created in items:
+        groups.setdefault(db_path,[]).append((tenant,event,value,created))
+    for db_path,rows in groups.items():
+        with _metric_lock:
+            with connect(db_path) as con:
+                con.executemany("INSERT INTO metrics(tenant_id,event,value,created_at) VALUES(?,?,?,?)",rows)
 
 @contextmanager
 def connect(db_path=DB_PATH):

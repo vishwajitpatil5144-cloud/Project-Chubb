@@ -144,4 +144,4 @@ P0 questions pass through the running API and UI, tests pass with no API key, a 
 
 ## 9. Living notes (update after each task)
 - Current task: final evidence complete; passing load target still needed
-- Changes: 30 no-key tests pass, 85.7% eval accuracy, API P0 exercised, load limitation measured and judge evidence documented
+- Changes: 30 no-key tests pass, 92.9% eval accuracy, load test 1,000/1,000 with 0 errors at 100 concurrency

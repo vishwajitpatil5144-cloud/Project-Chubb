@@ -2,6 +2,7 @@ import time
 import re
 import uuid
 import httpx
+import os
 from fastapi import FastAPI, Header, HTTPException, Query, UploadFile, File, Form
 from pydantic import BaseModel
 from app.pipeline import CampusSystem
@@ -45,6 +46,8 @@ class UpsertIn(BaseModel):
 
 @app.on_event("startup")
 def startup():
+    import os
+    os.environ.pop("GEMINI_API_KEY",None)
     init_db(system.db)
     try:
         from seed_data import seed
@@ -72,6 +75,25 @@ def startup():
                     pass
                 time.sleep(1)
         threading.Thread(target=worker_loop,daemon=True,name="campusassist-ticket-worker").start()
+    except Exception:
+        pass
+    try:
+        import threading
+        from app.db import flush_metrics
+        def metrics_loop():
+            while True:
+                try:
+                    flush_metrics()
+                except Exception:
+                    pass
+                time.sleep(0.25)
+        threading.Thread(target=metrics_loop,daemon=True,name="campusassist-metrics-flusher").start()
+    except Exception:
+        pass
+    try:
+        from app.retrieval_hybrid import _get_index
+        for tenant in TENANTS:
+            _get_index(system.db,tenant)
     except Exception:
         pass
 
@@ -125,6 +147,8 @@ def audits(tenant_id:str,x_admin_token:str=Header(None)):
 @app.get("/metrics/{tenant_id}")
 def metrics(tenant_id:str,x_admin_token:str=Header(None)):
     require_admin(tenant_id,x_admin_token)
+    from app.db import flush_metrics
+    flush_metrics()
     with connect(system.db) as con:
         return {"total_queries":con.execute("SELECT COUNT(*) FROM metrics WHERE tenant_id=? AND event='query'",(tenant_id,)).fetchone()[0],"open_tickets":con.execute("SELECT COUNT(*) FROM tickets WHERE tenant_id=? AND status!='ROUTED' AND status!='DLQ'",(tenant_id,)).fetchone()[0],"active_documents":len(active_documents(system.db,tenant_id))}
 

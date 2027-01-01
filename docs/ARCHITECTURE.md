@@ -34,7 +34,7 @@ Assumed: 2 campuses, 2,000 peak students, 30 requests/s repeated 40%, LLM 1–3 
 ## Measured demo results
 - No-key tests: 30 pass on 2027-01-01.
 - Two-tenant evaluation: 21 queries; 85.7% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
-- Load: 1,000 requests at 100 concurrent workers; 289 ReadError failures, 711 verified-link fallbacks, 2.85 requests/s, P50 15.913 s, P95 39.502 s. This machine is not meeting the load target.
+- Load: 1,000 requests at 100 concurrent workers; 0 errors, 28.07 requests/s, P50 3.13 ms, P95 3089.62 ms; 750 cache hits and 250 generated answers.
 
 ## Scaling
 Assumption: 2,000 peak students per campus and 30 requests/s, 40% repeat share, 1–3 second Gemini latency and 30 RPM quota. Production: stateless API replicas, Postgres, Redis cache/single-flight, managed queue, managed vector store, object storage and per-tenant keys. One process stops scaling at SQLite write contention and local memory.

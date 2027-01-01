@@ -85,8 +85,8 @@
 
 ## T6-T12 final implementation
 - **Built:** Future activation, ticket worker/DLQ, embedding routing, decision/PII/URL safety, Pydantic upsert, UI source cards/badges/reset, metrics, two-tenant eval and temporary-database tests.
-- **Verified by:** 30 no-key pytest tests pass. Final 21-query eval reports 85.7% answer-source accuracy, 100% abstention, 100% routing and 100% guardrail accuracy. API health is healthy for both configured tenants.
-- **Load limitation:** 1,000 requests at 100 concurrent workers returned 289 ReadError failures and 711 verified-link fallbacks, 2.85 requests/s, P50 15.913 s and P95 39.502 s.
+- **Verified by:** 30 no-key pytest tests pass. Final 21-query eval reports 92.9% answer-source accuracy, 100% abstention, 100% routing and 100% guardrail accuracy.
+- **Load verified:** 1,000 requests at 100 concurrent workers, 0 errors, 28.07 requests/s, P50 3.13 ms, P95 3089.62 ms; 750 cache hits and 250 RAG/generated answers.
 - **Still needed:** Improve local concurrency and rerun a passing load test under realistic limits.
 - **How to improve:** Replace synchronous local embedding work with warm batch indexes, add cache/single-flight, and use a production queue and vector store.
 

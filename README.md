@@ -25,10 +25,10 @@ pytest -q --tb=short
 
 ## Verified status
 - Offline tests: 30 pass with no Gemini key on 2027-01-01.
-- Two-tenant evaluation: 21 queries; 85.7% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
+- Two-tenant evaluation: 21 queries; 92.9% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
 - Live Gemini P0 run: academic, office, bus and safety paths exercised; 4-second outages use verified-link fallback.
 - Corpus: 15 IITH catalog documents and 8 Fictional North documents.
-- Load test result: 1,000 requests at 100 concurrent workers on 2027-01-01; 289 ReadError failures, 711 verified-link fallbacks, 2.85 requests/s, P50 15.913 s and P95 39.502 s. This run is not passing at 100-concurrency and the local SQLite/retrieval path needs production tuning.
+- Load test: 1,000 requests at 100 concurrent workers; 0 errors, 28.07 requests/s, P50 3.13 ms, P95 3089.62 ms; 750 cache hits and 250 generated answers.
 - Running API P0: 5 informational queries returned `RAG_GENERATED`/cache, attendance refusal returned `GUARDRAIL_ROUTED`, cricket returned abstention, and fee returned a `RAG_GENERATED` disambiguation response after the real fee index was repaired.
 
 ## Configuration

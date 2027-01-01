@@ -83,11 +83,10 @@ class CampusSystem:
             return expired_result
         return result
     def _result(self,mode,answer,citations,ticket,started,tenant,doc_versions,generator,reason):
-        from datetime import datetime, timezone
         latency=round((time.perf_counter()-started)*1000,2)
-        with connect(self.db) as con:
-            con.execute("INSERT INTO metrics(tenant_id,event,value,created_at) VALUES(?,?,?,?)",(tenant,"query",latency,datetime.now(timezone.utc).isoformat()))
-            con.execute("INSERT INTO metrics(tenant_id,event,value,created_at) VALUES(?,?,?,?)",(tenant,"mode."+mode,1,datetime.now(timezone.utc).isoformat()))
+        from app.db import record_metric
+        record_metric(self.db,tenant,"query",latency)
+        record_metric(self.db,tenant,"mode."+mode,1)
         return {"mode":mode,"answer":answer,"citations":citations,"ticket_id":ticket,"latency_ms":latency,"tenant_id":tenant,"doc_versions":doc_versions,"generator":generator,"reason":reason}
     def _route_expired_titles(self,tenant,redacted,started,matches,flags=None):
         flags=flags or {}
