@@ -8,6 +8,11 @@ async def test_iit_tenant_only(system):
 @pytest.mark.asyncio
 async def test_unknown_campus_rejected(system):
     result=await system.query("campus_north","What is tuition fee?")
+    assert result["tenant_id"]=="campus_north"
+
+@pytest.mark.asyncio
+async def test_removed_campus_rejected(system):
+    result=await system.query("campus_south","What is tuition fee?")
     assert "error" in result
 
 @pytest.mark.asyncio

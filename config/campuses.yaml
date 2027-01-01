@@ -2,3 +2,6 @@ campuses:
   campus_iit_hyderabad:
     name: IIT Hyderabad
     admin_token_env: ADMIN_TOKEN_CAMPUS_IIT_HYDERABAD
+  campus_north:
+    name: Fictional North Campus
+    admin_token_env: ADMIN_TOKEN_CAMPUS_NORTH

@@ -26,8 +26,18 @@ def warm_llm():
 def extractive(chunks,query):
     if not chunks:
         return "INSUFFICIENT"
-    stop={"what","is","the","for","and","to","of","in","at","how","do","i","an","a","with","from","can","are","does","please","me"}
-    qterms={word for word in re.findall(r"[a-z0-9]+",query.lower()) if word not in stop and len(word)>2}
+    all_text="\n".join((c.get("content","") if isinstance(c,dict) else str(c)) for c in chunks)
+    lower_query=query.lower()
+    qterms={word for word in re.findall(r"[a-z0-9]+",lower_query) if word not in {"what","is","the","for","and","to","of","in","at","how","do","i","an","a","with","from","can","are","does","please","me"} and len(word)>2}
+    batch_matches=[]
+    for year in re.findall(r"20\d{2}",lower_query):
+        for batch in re.findall(r"(jan|jul|july|jan-apr|jan-jun|semester)",lower_query):
+            batch_matches.append((year,batch))
+    for year,batch in batch_matches:
+        match=re.search(rf".{0,300}{re.escape(year)}.{0,300}{re.escape(batch)}|.{0,300}{re.escape(batch)}.{0,300}{re.escape(year)}",all_text,re.I|re.S)
+        if match:
+            snippet=" ".join(match.group(0).split())
+            return snippet[:900]+("." if not snippet.endswith(".") else "")
     candidates=[]
     for item in chunks:
         chunk=item if isinstance(item,dict) else (item[2] if len(item)>=3 else None)

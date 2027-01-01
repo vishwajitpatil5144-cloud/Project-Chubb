@@ -25,12 +25,14 @@ DEPARTMENTS = {
 }
 
 def today():
-    raw = os.getenv("APP_TODAY", "2026-12-30")
-    return date.fromisoformat(raw)
+    raw=os.getenv("APP_TODAY")
+    if raw:
+        return date.fromisoformat(raw)
+    return date.today()
 
 def admin_token(tenant: str):
     if tenant not in campuses():
         return ""
     key=campuses()[tenant]["admin_token_env"]
-    fallbacks={"campus_iit_hyderabad":"iit-hyderabad-demo-admin"}
+    fallbacks={"campus_iit_hyderabad":"iit-hyderabad-demo-admin","campus_north":"north-demo-admin"}
     return os.getenv(key,fallbacks.get(tenant,"demo-admin-"+tenant))

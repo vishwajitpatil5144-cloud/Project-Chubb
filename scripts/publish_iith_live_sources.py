@@ -13,6 +13,7 @@ DOC_IDS=[
     "iith-hostel",
     "iith-scholarships",
     "iith-transport",
+    "iith-fees-2027-jan-jun",
 ]
 
 def main():
