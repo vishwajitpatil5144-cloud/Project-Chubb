@@ -11,7 +11,7 @@ def cosine_similarity(a,b):
     return float(np.dot(a,b)/(np.linalg.norm(a)*np.linalg.norm(b)+1e-12))
 
 
-def search(db_path,tenant,query,limit=4):
+def search(db_path,tenant,query,limit=8):
     qtokens=set(re.findall(r"[a-z0-9]+",query.lower()))
     with connect(db_path) as con:
         rows=con.execute("SELECT * FROM chunks WHERE tenant_id=?",(tenant,)).fetchall()
@@ -51,14 +51,27 @@ def search(db_path,tenant,query,limit=4):
     for rank,(index,_score) in enumerate(bm_ranked,start=1):
         rrf[index]=rrf.get(index,0.0)+1.0/(60+rank)
 
-    ranked=sorted(rrf,key=lambda index:rrf[index],reverse=True)[:limit]
+    ranked=sorted(rrf,key=lambda index:rrf[index],reverse=True)
+    top_doc_ids=[]
+    for index in ranked[:limit]:
+        doc_id=rows[index]["doc_id"]
+        if doc_id not in top_doc_ids:
+            top_doc_ids.append(doc_id)
+    forced_chunk_indices=set()
+    for index,row in enumerate(rows):
+        if row["doc_id"] in top_doc_ids and row["chunk_id"].endswith(":0"):
+            forced_chunk_indices.add(index)
+            if index in ranked:
+                ranked.remove(index)
+            ranked.insert(0,index)
+    ranked=ranked[:limit]
     cosine_by_index={index:score for index,score in vector_scores}
     bm_by_index={index:score for index,score in bm25_scores}
     results=[]
     for index in ranked:
         cosine=cosine_by_index[index]
         bm_score=bm_by_index[index]
-        if (cosine>=RETRIEVAL_THRESHOLD and bm_score>0) or cosine>=0.45:
+        if (index in forced_chunk_indices and cosine>=RETRIEVAL_THRESHOLD) or (cosine>=RETRIEVAL_THRESHOLD and bm_score>0) or cosine>=0.45:
             results.append((dict(rows[index]),cosine,True))
 
     return results

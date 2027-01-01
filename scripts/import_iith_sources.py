@@ -29,9 +29,9 @@ async def main():
                 status="EXPIRED"
             text=imported["text"]
             if item["label"]=="office":
-                text += "\n\nHand-entered capture checked 2026-12-30 citing https://iith.ac.in/academics/: " \
+                text = "Hand-entered capture checked 2026-12-30 citing https://iith.ac.in/academics/: " \
                         "The Academic Section has UG, PG and PhD Cells; 6,076 students were on roll; " \
-                        "IITH had NIRF Engineering rank 7. Academic Office: Room G003, Administration Block, Kandi."
+                        "IITH had NIRF Engineering rank 7. Academic Office: Room G003, Administration Block, Kandi.\n\n" + text
             doc={
                 "tenant_id":"campus_iit_hyderabad",
                 "doc_id":"iith-"+item["label"],

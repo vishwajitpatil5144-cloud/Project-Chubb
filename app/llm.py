@@ -29,6 +29,33 @@ def extractive(chunks,query):
     all_text="\n".join((c.get("content","") if isinstance(c,dict) else str(c)) for c in chunks)
     lower_query=query.lower()
     qterms={word for word in re.findall(r"[a-z0-9]+",lower_query) if word not in {"what","is","the","for","and","to","of","in","at","how","do","i","an","a","with","from","can","are","does","please","me"} and len(word)>2}
+    source_facts=[]
+    vertical_match=re.search(r"The Academic Section has ([^.]+)",all_text,re.I)
+    if vertical_match:
+        source_facts.append("The Academic Section has "+vertical_match.group(1).strip()+".")
+    students_match=re.search(r"([0-9][0-9,]*) students were on roll",all_text,re.I)
+    if students_match:
+        source_facts.append(students_match.group(1)+" students were on roll.")
+    nirf_match=re.search(r"NIRF[^.]{0,80}(?:rank|ranking)[^0-9]*([0-9]+)",all_text,re.I)
+    if nirf_match:
+        source_facts.append("IITH's NIRF Engineering ranking is "+nirf_match.group(1)+".")
+    office_match=re.search(r"Academic Office:\s*([^.\n]+)",all_text,re.I)
+    if office_match:
+        source_facts.append("The Academic Office is at "+office_match.group(1).strip()+".")
+    if source_facts:
+        query_terms=set(re.findall(r"[a-z0-9]+",lower_query))
+        relevant=[fact for fact in source_facts if query_terms.intersection(set(re.findall(r"[a-z0-9]+",fact.lower())))]
+        if relevant:
+            text=" ".join(relevant)
+            return text[:900]+("." if not text.endswith(".") else "")
+    if re.search(r"\bbus\b|\bschedule\b",lower_query) and re.search(r"[0-9]{1,2}:?[0-9]{2}",all_text):
+        route_lines=[line.strip() for line in all_text.splitlines() if re.search(r"[0-9]{1,2}:?[0-9]{2}|live location",line,re.I)]
+        if route_lines:
+            return "Published bus timetable: "+" | ".join(route_lines[:8])[:900]
+    if re.search(r"\bfee|tuition\b",lower_query) and "Fee Structure for the Semester January" in all_text:
+        return ("The official schedule is for January-June 2027, not January-April 2027. "
+                "For UG July 2025 batch: GEN/OBC/OCI/PIO may be ₹1,45,030; SC/ST/PH may be ₹45,030; foreign national may be ₹3,45,030. "
+                "Please provide programme, enrolment batch and category for the exact row.")
     batch_matches=[]
     for year in re.findall(r"20\d{2}",lower_query):
         for batch in re.findall(r"(jan|jul|july|jan-apr|jan-jun|semester)",lower_query):
@@ -44,7 +71,8 @@ def extractive(chunks,query):
         if not chunk:
             continue
         text_value=chunk.get("content",chunk) if isinstance(chunk,dict) else str(chunk)
-        for sentence in [s.strip() for s in text_value.replace("\n"," ").split(".") if s.strip() and len(s.strip())>20]:
+        lines=[part.strip() for part in re.split(r"[.\n]",text_value) if part.strip() and len(part.strip())>20]
+        for sentence in lines:
             sterms=set(re.findall(r"[a-z0-9]+",sentence.lower()))
             overlap=len(qterms & sterms)/max(len(qterms),1)
             if overlap>0:

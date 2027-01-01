@@ -143,6 +143,5 @@ Re-check expected values against the source on the day; pages change. Run each w
 P0 questions pass through the running API and UI, tests pass with no API key, a fresh clone seeds and starts using only README commands, and the final report (10 lines at most) lists what works, what does not, and measured numbers.
 
 ## 9. Living notes (update after each task)
-- Current task: T6-T12 complete for implementation; next improve eval answer accuracy and live acceptance verification
-- Changes: worker/DLQ, safety links and roll redaction, UI badges/reset/metrics, 30-test suite and 21-query eval
-- Traps: do not report P0 acceptance as passing until acceptance questions are measured live and offline
+- Current task: answer accuracy improved; next live Gemini acceptance verification and final judge evidence
+- Changes: 57.1% two-tenant answer accuracy, 100% abstention/routing/guardrail accuracy, offline P0 facts and bus/fee extraction verified

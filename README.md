@@ -30,7 +30,7 @@ Tenant isolation, active-source expiry, decision refusal, PII redaction, source 
 
 ## Verified status
 - Offline tests: 30 pass on 2027-01-01.
-- Two-tenant evaluation: 21 queries; 14.3% answer-source accuracy, 100% abstention accuracy, 95.2% routing accuracy, 100% guardrail accuracy.
+- Two-tenant evaluation: 21 queries; 57.1% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
 - Corpus: 15 IITH catalog documents and 8 Fictional North documents.
 - Answer accuracy is not yet sufficient for a full P0 acceptance claim.
 

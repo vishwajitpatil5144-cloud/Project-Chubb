@@ -29,5 +29,5 @@
 | T8-SAFETY | P1 | MUST | done | Decision/PII/URL/upsert safeguards verified |
 | T9-UI-METRICS | P1 | MUST | done | Mode badges, source cards, ticket status, reset and metrics added |
 | T10-TESTS | P2 | MUST | done | 30-test temporary-database suite passes |
-| T11-EVAL | P2 | MUST | done | 21-query two-tenant eval rerun; abstention 100%, guardrail 100% |
+| T11-EVAL | P2 | MUST | done | 21-query eval: 57.1% answer accuracy, 100% abstention/routing/guardrail; offline P0 factual questions verified |
 | T12-DOCS | P2 | MUST | done | Living status and commands updated from measured code behavior |

@@ -192,6 +192,18 @@ async def fetch_url(url):
                     csv_url=sheet_url.split("/pubhtml",1)[0]+"/pub?output=csv"
                     validate_url(csv_url)
                     sheet_response=await client.get(csv_url)
+                    sheet_redirect_count=0
+                    while sheet_response.status_code in (301,302,303,307,308):
+                        sheet_redirect_count+=1
+                        if sheet_redirect_count>5:
+                            raise ValueError("Too many redirects")
+                        destination=sheet_response.headers.get("location")
+                        if not destination:
+                            raise ValueError("Redirect has no destination")
+                        from urllib.parse import urljoin
+                        destination=urljoin(str(sheet_response.url),destination)
+                        validate_url(destination)
+                        sheet_response=await client.get(destination)
                     sheet_response.raise_for_status()
                     validate_url(str(sheet_response.url))
                     text=sheet_response.text if "text/csv" in sheet_response.headers.get("content-type","") else extract_published_sheet(sheet_response.text)
