@@ -5,7 +5,7 @@
 - `app/ingestion.py`: chunks, stores every version and keeps future-dated updates from replacing live text.
 - `app/guardrails.py`: redacts PII and blocks decision requests with clear policy routing.
 - `app/cache.py`: exact tenant cache; semantic matching stays configurable and off in the demo.
-- `app/retrieval.py`: BM25 tenant retrieval plus the active/freshness gate.
+- `app/retrieval_hybrid.py`: NumPy cosine retrieval merged with BM25 reciprocal-rank fusion and tenant freshness gates.
 - `app/conflicts.py`: compares only tagged facts and reports contradictions instead of choosing silently.
 - `app/llm.py`: offline extractive answer or async Gemini call; limits and outages return links.
 - `app/pipeline.py`: enforces the query order: validate, refuse, cache, retrieve, conflict check, generate.

@@ -29,5 +29,5 @@
 | T8-SAFETY | P1 | MUST | done | Decision/PII/URL/upsert safeguards verified |
 | T9-UI-METRICS | P1 | MUST | done | Mode badges, source cards, ticket status, reset and metrics added |
 | T10-TESTS | P2 | MUST | done | 30-test temporary-database suite passes |
-| T11-EVAL | P2 | MUST | done | 21-query eval: 78.6% answer accuracy, 100% abstention, 95.2% routing, 100% guardrail; live Gemini P0 run verified |
-| T12-DOCS | P2 | MUST | done | Living status and commands updated from measured code behavior |
+| T11-EVAL | P2 | MUST | done | 21-query eval: 85.7% answer, 100% abstention/routing/guardrail; API health verified; load run measured 289 failures |
+| T12-DOCS | P2 | MUST | done | README, architecture, walkthrough, code tour and status rewritten to measured behavior |

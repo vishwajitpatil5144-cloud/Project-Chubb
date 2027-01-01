@@ -44,6 +44,14 @@ def upsert_document(db_path,doc):
         if old:
             old_facts=old["facts"] if "facts" in old.keys() and old["facts"] else "{}"
             if old["content_hash"]==content_hash and old_facts==facts and old["status"]==doc["status"]:
+                chunk_count=con.execute("SELECT COUNT(*) FROM chunks WHERE tenant_id=? AND doc_id=?",(doc["tenant_id"],doc["doc_id"])).fetchone()[0]
+                if doc["status"]=="ACTIVE" and chunk_count==0:
+                    for i,chunk in enumerate(chunk_text(doc["content"],doc["title"])):
+                        cid=f"{doc['doc_id']}:v{old['version']}:{i}"
+                        con.execute("INSERT OR REPLACE INTO chunks(tenant_id,chunk_id,doc_id,title,content,version) VALUES(?,?,?,?,?,?)",(doc["tenant_id"],cid,doc["doc_id"],doc["title"],chunk,old["version"]))
+                        from app.embeddings import encode
+                        vector=encode([chunk])[0]
+                        con.execute("INSERT OR REPLACE INTO chunk_embeddings(tenant_id,chunk_id,embedding) VALUES(?,?,?)",(doc["tenant_id"],cid,json.dumps(vector.tolist())))
                 return False,old["version"]
         con.execute("INSERT OR REPLACE INTO document_versions VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",(
             doc["tenant_id"],doc["doc_id"],doc["title"],doc["department"],doc["url"],doc["content"],doc["effective_date"],doc["expiry_date"],version,doc["status"],doc["owner_id"],content_hash,facts))

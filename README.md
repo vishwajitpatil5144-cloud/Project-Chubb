@@ -9,6 +9,7 @@ python -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 python -c "import app; import seed_data; import app.main"
+python -c "from seed_data import seed; print(seed('campusassist.db'))"
 ```
 
 ## Run
@@ -22,102 +23,22 @@ streamlit run ui.py
 pytest -q --tb=short
 ```
 
+## Verified status
+- Offline tests: 30 pass with no Gemini key on 2027-01-01.
+- Two-tenant evaluation: 21 queries; 85.7% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
+- Live Gemini P0 run: academic, office, bus and safety paths exercised; 4-second outages use verified-link fallback.
+- Corpus: 15 IITH catalog documents and 8 Fictional North documents.
+- Load test result: 1,000 requests at 100 concurrent workers on 2027-01-01; 289 ReadError failures, 711 verified-link fallbacks, 2.85 requests/s, P50 15.913 s and P95 39.502 s. This run is not passing at 100-concurrency and the local SQLite/retrieval path needs production tuning.
+- Running API P0: 5 informational queries returned `RAG_GENERATED`/cache, attendance refusal returned `GUARDRAIL_ROUTED`, cricket returned abstention, and fee returned a `RAG_GENERATED` disambiguation response after the real fee index was repaired.
+
 ## Configuration
-Set `APP_TODAY` for deterministic dates, campus admin tokens, optional Gemini settings, and `DEMO_MODE=true` for chaos flags. No API key uses the offline extractive generator.
+Set `APP_TODAY` for deterministic dates, campus admin tokens, and Gemini settings. No API key uses the offline extractive generator. No JWT or external vector database is required.
 
 ## Safety and limits
-Tenant isolation, active-source expiry, decision refusal, PII redaction, source validation and append-only audit logs are enforced. The runtime includes IIT Hyderabad and the clearly fictional North Campus.
-
-## Verified status
-- Offline tests: 30 pass on 2027-01-01.
-- Two-tenant evaluation: 21 queries; 78.6% answer-source accuracy, 100% abstention accuracy, 95.2% routing accuracy, 100% guardrail accuracy.
-- Live Gemini P0 run verified office, student count, NIRF, bus and safety/abstention paths; the 4-second timeout may produce verified-link fallback.
-- Corpus: 15 IITH catalog documents and 8 Fictional North documents.
-- Answer accuracy is not yet sufficient for a full P0 acceptance claim.
-
-## References and inspiration
-No repository code was copied. High-level design ideas were informed by FAQ source lists in `aix-group/marcel-chat` and human-approved escalation/tenant concepts in `sandeep-jay/campus-rag-assistant`.
-
-## YAML Configuration
-```yaml
-app:
-  title: CampusAssist AI
-  description: Local multi-campus grounded helpdesk prototype
-  version: 0.1.0
-
-server:
-  host: 0.0.0.0
-  port: 8000
-  workers: 1
-  log_level: info
-
-database:
-  url: sqlite:///./app.db
-  echo: false
-
-chroma:
-  persist_directory: ./chroma_db
-  embedding_function: sentence-transformers/all-MiniLM-L6-v2
-
-logging:
-  version: 1.0
-  disable_existing_loggers: false
-  formatters:
-    brief:
-      class: logging.formatter.Formatter
-      format: "%(asctime)s %(levelname)s: %(message)s"
-    detailed:
-      class: logging.formatter.Formatter
-      format: "%(asctime)s %(levelname)s [%(name)s:%(lineno)d] %(message)s"
-  handlers:
-    console:
-      class: logging.StreamHandler
-      formatter: brief
-      level: info
-  root:
-    level: info
-    handlers: [console]
-
-security:
-  enabled: true
-  jwt_secret: "your_jwt_secret"
-  algorithm: "HS256"
-  expiration: 3600
-```
-
-## West Campus Configuration
-```yaml
-west_campus:
-  enabled: true
-  name: "West Campus"
-  description: "West campus of the university"
-  location:
-    address: "123 West St."
-    city: "Townsville"
-    state: "CA"
-    zip: "12345"
-  contact:
-    phone: "555-1234"
-    email: "westcampus@example.com"
-  services:
-    - name: "Library"
-      description: "Access to academic resources and study spaces"
-    - name: "IT Helpdesk"
-      description: "Technical support for students and staff"
-    - name: "Campus Security"
-      description: "24/7 security services for safety"
-```
+Tenant isolation, active-source expiry, decision refusal, PII redaction, URL validation and append-only audit logs are enforced. The runtime exposes IIT Hyderabad and the fictional North Campus.
 
 ## Document gateway
-
 The Admin tab supports PDF, DOCX, TXT and HTML uploads, approved HTTPS URL imports, DRAFT review and explicit publishing.
 
-## Test Status
-- [x] Unit tests
-- [x] Integration tests
-- [ ] End-to-end tests (in progress)
-
-- IIT Hyderabad: 14 official URLs catalogued, 13 imported, 6 current sources published, 5 expired notices retained non-live, and 1 handbook PDF rejected by the 5 MB limit.
-
 ## Campus scope
-The runtime exposes `campus_iit_hyderabad` and `campus_north`. East, South and West seed files remain empty; only the North campus data is fictional.
+The runtime exposes `campus_iit_hyderabad` and `campus_north`. East, South and West seed files remain empty; only North contains fictional demo data.

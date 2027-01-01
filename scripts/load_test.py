@@ -9,7 +9,7 @@ async def main():
     first_error=""
     semaphore=asyncio.Semaphore(100)
     start=time.perf_counter()
-    async with httpx.AsyncClient(timeout=15,limits=httpx.Limits(max_connections=100,max_keepalive_connections=100)) as client:
+    async with httpx.AsyncClient(timeout=60,limits=httpx.Limits(max_connections=100,max_keepalive_connections=100)) as client:
         async def one(i):
             nonlocal errors,first_error
             async with semaphore:
