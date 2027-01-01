@@ -26,21 +26,16 @@ pytest -q --tb=short
 Set `APP_TODAY` for deterministic dates, campus admin tokens, optional Gemini settings, and `DEMO_MODE=true` for chaos flags. No API key uses the offline extractive generator.
 
 ## Safety and limits
-Tenant isolation, active-source expiry, decision refusal, PII redaction, tagged-fact conflicts and append-only audit logs are enforced. Campuses are configured in `config/campuses.yaml`; the demo includes North, South and East.
+Tenant isolation, active-source expiry, decision refusal, PII redaction, source validation and append-only audit logs are enforced. The runtime includes IIT Hyderabad and the clearly fictional North Campus.
 
 ## Verified status
-- Offline tests: 20 passed, including gateway DRAFT/upload/publish tests.
-- Evaluation: 40 queries; 57.5% answer-source accuracy, 25.0% correct abstention, 0.0% guardrail false positives/negatives.
-- Load: 1,000 requests at 100 concurrent workers; 62.98 requests/s, P50 4.85 ms, P95 28.37 ms, 14 ReadErrors.
-- API and Streamlit UI booted locally.
-- Live Gemini path verified: a live fee query returned `RAG_GENERATED` with 4 citations.
-- Live IIT Hyderabad source URLs are not configured until official URLs are supplied.
+- Offline tests: 30 pass on 2027-01-01.
+- Two-tenant evaluation: 21 queries; 14.3% answer-source accuracy, 100% abstention accuracy, 95.2% routing accuracy, 100% guardrail accuracy.
+- Corpus: 15 IITH catalog documents and 8 Fictional North documents.
+- Answer accuracy is not yet sufficient for a full P0 acceptance claim.
 
 ## References and inspiration
 No repository code was copied. High-level design ideas were informed by FAQ source lists in `aix-group/marcel-chat` and human-approved escalation/tenant concepts in `sandeep-jay/campus-rag-assistant`.
-
-## Commands and Evaluation Status
-Document final verified commands and evaluation status in README.
 
 ## YAML Configuration
 ```yaml
@@ -114,13 +109,7 @@ west_campus:
 
 ## Document gateway
 
-The Admin tab supports:
-- PDF, DOCX, TXT and HTML file imports.
-- Approved HTTPS `iith.ac.in` URL imports.
-- DRAFT review and explicit publishing.
-- Tenant source metadata and audit logs.
-
-Imports are 20 MB maximum; fetched pages are 5 MB maximum with an 8-second timeout. Private IP, malformed redirect and disallowed-domain sources are rejected.
+The Admin tab supports PDF, DOCX, TXT and HTML uploads, approved HTTPS URL imports, DRAFT review and explicit publishing.
 
 ## Test Status
 - [x] Unit tests
@@ -130,4 +119,4 @@ Imports are 20 MB maximum; fetched pages are 5 MB maximum with an 8-second timeo
 - IIT Hyderabad: 14 official URLs catalogued, 13 imported, 6 current sources published, 5 expired notices retained non-live, and 1 handbook PDF rejected by the 5 MB limit.
 
 ## Campus scope
-The current runtime exposes only `campus_iit_hyderabad`. All removed fictional campus seed files are empty placeholders and the UI does not switch campuses.
+The runtime exposes `campus_iit_hyderabad` and `campus_north`. East, South and West seed files remain empty; only the North campus data is fictional.

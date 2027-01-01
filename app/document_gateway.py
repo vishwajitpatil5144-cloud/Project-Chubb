@@ -54,6 +54,9 @@ def validate_url(url):
                     raise ValueError("Private or reserved network addresses are blocked")
         except socket.gaierror:
             raise ValueError("The URL hostname could not be resolved")
+    if host=="sites.google.com":
+        if not parsed.path.startswith("/iith.ac.in/"):
+            raise ValueError("Google Sites pages are restricted to the IITH path")
     return parsed
 
 
@@ -148,12 +151,21 @@ def extract_pdf(data):
 async def fetch_url(url):
     validate_url(url)
     policy=source_policy()
-    async with httpx.AsyncClient(follow_redirects=True,timeout=policy["fetch_timeout_seconds"]) as client:
+    async with httpx.AsyncClient(follow_redirects=False,timeout=policy["fetch_timeout_seconds"]) as client:
         response=await client.get(url)
+        redirect_count=0
+        while response.status_code in (301,302,303,307,308):
+            redirect_count+=1
+            if redirect_count>5:
+                raise ValueError("Too many redirects")
+            destination=response.headers.get("location")
+            if not destination:
+                raise ValueError("Redirect has no destination")
+            from urllib.parse import urljoin
+            destination=urljoin(str(response.url),destination)
+            validate_url(destination)
+            response=await client.get(destination)
         response.raise_for_status()
-        for redirect in response.history:
-            validate_url(str(redirect.url))
-        validate_url(str(response.url))
         content=response.content
         if len(content)>policy["max_fetch_bytes"]:
             raise ValueError("Fetched page exceeds 5 MB limit")

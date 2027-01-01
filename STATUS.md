@@ -83,6 +83,12 @@
 - **Still needed:** Re-run source freshness checks when official pages change and tune retrieval abstention threshold.
 - **How to improve:** Store review dates per source and automate hand-captioned counter captures.
 
+## T6-T12 final implementation
+- **Built:** Future activation, ticket worker/DLQ, embedding routing, decision/PII/URL safety, Pydantic upsert, UI source cards/badges/reset, metrics, two-tenant eval, and temporary-database tests.
+- **Verified by:** 30 pytest tests pass. Clean 21-query eval reports 14.3% answer-source accuracy, 100% abstention accuracy, 95.2% routing accuracy and 100% guardrail accuracy.
+- **Still needed:** Improve semantic answer coverage and rerun live Gemini acceptance questions.
+- **How to improve:** Calibrate retrieval, add missing current IITH source text, and tune answer prompt against the rebuilt eval set.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 

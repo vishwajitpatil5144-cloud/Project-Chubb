@@ -17,6 +17,7 @@
 | T5-DATA | P0 | MUST | done | Two-campus seed, real today, North fixtures and corpus review created |
 | T5A-CORPUS | P0 | MUST | done | 15 IITH catalog docs and 8 North fixtures seeded; 9 IITH ACTIVE, 6 EXPIRED; key fee and office facts verified |
 | T6-1 | 6 | MUST | done | 40-query evaluation and 1,000-request load recorded |
+| T6-VERSIONS | P1 | MUST | done | Draft/live/future activation behavior verified |
 | T7-1 | 7 | MUST | done | Documents and live-twist responses updated |
 | T7-2 | 7 | MUST | done | Live Gemini query returned RAG_GENERATED with citations |
 | T7-3 | 7 | MUST | done | PDF/DOCX/TXT/HTML gateway dependencies and DRAFT publish flow verified |
@@ -25,3 +26,8 @@
 | T7-6 | 7 | SHOULD | open | Handle handbook PDF above 5 MB and publish reviewed Jan-Apr 2027 calendar |
 | T7-7 | 7 | MUST | done | Irrelevant retrieval fixed; 22 tests pass; IIT queries sampled |
 | T7-8 | 7 | MUST | done | Runtime and UI restricted to IIT Hyderabad only |
+| T8-SAFETY | P1 | MUST | done | Decision/PII/URL/upsert safeguards verified |
+| T9-UI-METRICS | P1 | MUST | done | Mode badges, source cards, ticket status, reset and metrics added |
+| T10-TESTS | P2 | MUST | done | 30-test temporary-database suite passes |
+| T11-EVAL | P2 | MUST | done | 21-query two-tenant eval rerun; abstention 100%, guardrail 100% |
+| T12-DOCS | P2 | MUST | done | Living status and commands updated from measured code behavior |

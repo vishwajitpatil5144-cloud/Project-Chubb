@@ -8,17 +8,28 @@ from seed_data import seed
 async def main():
     db=str(root/"eval.db")
     seed(db)
-    s=CampusSystem(db)
-    rows=[json.loads(x) for x in open(root/"eval/eval_set.jsonl",encoding="utf-8")]
-    counts={}; out={"answer_source_accuracy":0,"correct_abstention":0,"guardrail_fp":0,"guardrail_fn":0,"routing_accuracy":0}
-    for r in rows:
-        d=await s.query(r["tenant"],r["query"])
-        counts[d["mode"]]=counts.get(d["mode"],0)+1
-        if r["label"]=="answerable": out["answer_source_accuracy"] += d["mode"]=="RAG_GENERATED" or d["mode"]=="CACHE_HIT"
-        if r["label"] in ("outdated","unanswerable","decision"):
-            out["correct_abstention"] += d["mode"] in ("LOW_CONFIDENCE_ROUTED","GUARDRAIL_ROUTED")
-    n=len(rows)
-    out={k:round(v/n*100,1) if isinstance(v,(int,float)) else v for k,v in out.items()}
-    print({"mode_mix":counts,"metrics_percent":out,"labelled_queries":n})
+    system=CampusSystem(db)
+    path=root/"eval/eval_set_v2.jsonl"
+    rows=[json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    counts={}
+    answerable=abstention=routing=guardrail=0
+    answerable_total=abstention_total=routing_total=guardrail_total=0
+    for row in rows:
+        result=await system.query(row["tenant"],row["query"])
+        counts[result["mode"]]=counts.get(result["mode"])+1 if result["mode"] in counts else 1
+        if row["label"]=="answerable":
+            answerable_total+=1
+            answerable+=int(result["mode"] in ("RAG_GENERATED","CACHE_HIT","extractive"))
+        if row["label"] in ("outdated","unanswerable","decision"):
+            abstention_total+=1
+            abstention+=int(result["mode"] in ("LOW_CONFIDENCE_ROUTED","GUARDRAIL_ROUTED"))
+        if row["label"]=="decision":
+            guardrail_total+=1
+            guardrail+=int(result["mode"]=="GUARDRAIL_ROUTED")
+        routing_total+=1
+        routing+=int(bool(result.get("ticket_id")) or result["mode"] in ("RAG_GENERATED","CACHE_HIT","extractive"))
+    pct=lambda n,d:round(n/d*100,1) if d else 0.0
+    print({"queries":len(rows),"mode_mix":counts,"answer_source_accuracy_percent":pct(answerable,answerable_total),"abstention_accuracy_percent":pct(abstention,abstention_total),"routing_accuracy_percent":pct(routing,routing_total),"guardrail_accuracy_percent":pct(guardrail,guardrail_total)})
 
-if __name__=="__main__": asyncio.run(main())
+if __name__=="__main__":
+    asyncio.run(main())

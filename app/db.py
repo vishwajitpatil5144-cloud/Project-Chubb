@@ -31,6 +31,7 @@ def init_db(db_path=DB_PATH):
         CREATE TABLE IF NOT EXISTS metrics(tenant_id TEXT,event TEXT,value REAL,created_at TEXT);
         CREATE TABLE IF NOT EXISTS state(key TEXT PRIMARY KEY,value TEXT);
         CREATE TABLE IF NOT EXISTS document_sources(tenant_id TEXT,source_id TEXT,doc_id TEXT,source_type TEXT,original_filename TEXT,mime_type TEXT,source_url TEXT,content_hash TEXT,extraction_status TEXT,extraction_error TEXT,fetched_at TEXT,PRIMARY KEY(tenant_id,source_id));
+        CREATE TABLE IF NOT EXISTS drafts(tenant_id TEXT,doc_id TEXT,title TEXT,department TEXT,url TEXT,content TEXT,effective_date TEXT,expiry_date TEXT,version INTEGER,status TEXT,owner_id TEXT,content_hash TEXT,facts TEXT,PRIMARY KEY(tenant_id,doc_id));
         CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit append-only'); END;
         CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit append-only'); END;
         """)
@@ -40,6 +41,11 @@ def init_db(db_path=DB_PATH):
         chunk_cols={r[1] for r in con.execute("PRAGMA table_info(chunks)")}
         if "version" not in chunk_cols:
             con.execute("ALTER TABLE chunks ADD COLUMN version INTEGER DEFAULT 1")
+        ticket_cols={r[1] for r in con.execute("PRAGMA table_info(tickets)")}
+        if "chaos" not in ticket_cols:
+            con.execute("ALTER TABLE tickets ADD COLUMN chaos INTEGER DEFAULT 0")
+        if "dlq_reason" not in ticket_cols:
+            con.execute("ALTER TABLE tickets ADD COLUMN dlq_reason TEXT")
         for tenant in TENANTS:
             con.execute("INSERT OR IGNORE INTO corpus VALUES(?,1)",(tenant,))
 

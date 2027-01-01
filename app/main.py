@@ -29,12 +29,49 @@ class QueryIn(BaseModel):
     simulate_retrieval_outage:bool=False
     simulate_routing_failure:bool=False
 
+class UpsertIn(BaseModel):
+    tenant_id:str
+    doc_id:str
+    title:str
+    department:str="General Triage"
+    url:str=""
+    content:str
+    effective_date:str="2026-12-30"
+    expiry_date:str="2027-12-31"
+    version:int|None=None
+    owner_id:str=""
+    status:str="DRAFT"
+    facts:dict={}
+
 @app.on_event("startup")
 def startup():
     init_db(system.db)
     try:
+        from seed_data import seed
+        seed(system.db)
+    except Exception:
+        pass
+    try:
         from app.llm import warm_llm
         warm_llm()
+    except Exception:
+        pass
+    try:
+        from app.ingestion import activate_due_documents
+        activate_due_documents(system.db)
+    except Exception:
+        pass
+    try:
+        import threading
+        from app.router import worker_once
+        def worker_loop():
+            while True:
+                try:
+                    worker_once(system.db)
+                except Exception:
+                    pass
+                time.sleep(1)
+        threading.Thread(target=worker_loop,daemon=True,name="campusassist-ticket-worker").start()
     except Exception:
         pass
 
@@ -55,10 +92,9 @@ def documents(tenant_id:str,x_admin_token:str=Header(None)):
     with connect(system.db) as con:return [dict(r) for r in con.execute("SELECT * FROM documents WHERE tenant_id=? ORDER BY doc_id",(tenant_id,))]
 
 @app.post("/documents/upsert")
-def upsert(doc:dict,x_admin_token:str=Header(None)):
-    tenant=doc.get("tenant_id")
-    require_admin(tenant,x_admin_token)
-    changed,version=upsert_document(system.db,doc)
+def upsert(doc:UpsertIn,x_admin_token:str=Header(None)):
+    require_admin(doc.tenant_id,x_admin_token)
+    changed,version=upsert_document(system.db,doc.model_dump(exclude={"version"}))
     return {"changed":changed,"version":version}
 
 @app.get("/tickets/{tenant_id}")
@@ -142,3 +178,15 @@ def publish_source(tenant_id:str,doc_id:str,x_admin_token:str=Header(None)):
         con.execute("UPDATE document_sources SET extraction_status='PUBLISHED' WHERE tenant_id=? AND doc_id=?",(tenant_id,doc_id))
     log_audit(system.db,tenant_id,"DOCUMENT_VERSION_BUMP",doc_id+" published as v"+str(version))
     return {"changed":changed,"tenant_id":tenant_id,"doc_id":doc_id,"version":version,"status":"ACTIVE"}
+
+@app.post("/admin/{tenant_id}/reset-demo")
+def reset_demo(tenant_id:str,x_admin_token:str=Header(None)):
+    require_admin(tenant_id,x_admin_token)
+    with connect(system.db) as con:
+        con.execute("DELETE FROM cache WHERE tenant_id=?",(tenant_id,))
+        con.execute("DELETE FROM tickets WHERE tenant_id=?",(tenant_id,))
+        con.execute("DELETE FROM metrics WHERE tenant_id=?",(tenant_id,))
+        con.execute("DELETE FROM audit WHERE tenant_id=?",(tenant_id,))
+    from seed_data import seed
+    seed(system.db)
+    return {"status":"reset","tenant_id":tenant_id}

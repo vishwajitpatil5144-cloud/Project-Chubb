@@ -45,18 +45,33 @@ with tab_student:
     if st.session_state.pop("pending_submit",False) and q:
         r=httpx.post(f"{API}/query",json={"tenant_id":tenant,"query":q,"simulate_llm_outage":llm,"simulate_retrieval_outage":retrieval,"simulate_routing_failure":routing},timeout=10)
         data=r.json()
-        st.success(data["mode"])
+        mode=data["mode"]
+        badge={"RAG_GENERATED":"🟢 GROUNDED","CACHE_HIT":"🟦 CACHED","extractive":"🟡 EXTRACTIVE","FALLBACK_VERIFIED_LINKS":"🟠 VERIFIED LINKS","LOW_CONFIDENCE_ROUTED":"🔴 ROUTED","GUARDRAIL_ROUTED":"🟣 SAFETY"}.get(mode,"⚪ "+mode)
+        st.markdown(f"**{badge}**")
         st.write(data["answer"])
         st.caption(f"{data['latency_ms']} ms · {data['generator']} · Tenant: {data['tenant_id']}")
         if data.get("ticket_id"):
-            st.warning(f"Ticket {data['ticket_id']}: route status available")
+            status_r=httpx.get(f"{API}/tickets/{tenant}/{data['ticket_id']}",timeout=5)
+            ticket_status=status_r.json().get("status","UNKNOWN") if status_r.status_code==200 else "UNKNOWN"
+            st.warning(f"Ticket {data['ticket_id']}: {ticket_status}")
         for c in data.get("citations",[]):
             if isinstance(c,dict):
                 title=c.get("title","Policy")
-                url=c.get("url","https://example.edu/policies")
-                st.markdown(f"[**{title}**]({url})")
+                url=c.get("url")
+                version=c.get("version")
+                effective=c.get("effective_date")
+                meta=" · ".join(x for x in [f"v{version}" if version else None,effective] if x)
+                if url:
+                    st.markdown(f"[**{title}**]({url})" + (f" — {meta}" if meta else ""))
+                else:
+                    st.markdown(f"**{title}**" + (f" — {meta}" if meta else ""))
 with tab_admin:
     st.subheader("Document Gateway")
+    col_reset,col_metrics=st.columns(2)
+    with col_reset:
+        if st.button("Reset demo data"):
+            response=httpx.post(f"{API}/admin/{tenant}/reset-demo",headers={"X-Admin-Token":token},timeout=10)
+            st.success(response.json().get("status","reset") if response.status_code==200 else response.text)
     with st.form("upload_source"):
         title=st.text_input("Document title")
         department=st.selectbox("Department",["Finance & Accounts","Hostel Office","Academic Affairs","Examinations & Registrar","Scholarships & Aid","Transport & Campus Services","General Triage"])
