@@ -99,6 +99,10 @@ class CampusSystem:
             active_title=matches[0][0].get("title","").lower()
         active_tokens=set(active_title.replace("-"," ").split())
         for expired in expired_docs:
+            title_years=set(re.findall(r"20[0-9]{2}",(expired["title"]+" ").lower()))
+            query_years=set(re.findall(r"20[0-9]{2}",redacted.lower()))
+            if title_years and not title_years.intersection(query_years):
+                continue
             expired_tokens=set(re.findall(r"[a-z0-9]+",(expired["title"]+" ").lower()))
             expired_overlap=len(qtokens & expired_tokens)
             active_overlap=len(qtokens & active_tokens)

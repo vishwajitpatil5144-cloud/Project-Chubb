@@ -71,7 +71,7 @@ def search(db_path,tenant,query,limit=8):
     for index in ranked:
         cosine=cosine_by_index[index]
         bm_score=bm_by_index[index]
-        if (index in forced_chunk_indices and cosine>=RETRIEVAL_THRESHOLD) or (cosine>=RETRIEVAL_THRESHOLD and bm_score>0) or cosine>=0.45:
+        if (index in forced_chunk_indices and bm_score>0) or (cosine>=RETRIEVAL_THRESHOLD and bm_score>0) or cosine>=0.45:
             results.append((dict(rows[index]),cosine,True))
 
     return results

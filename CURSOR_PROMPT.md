@@ -143,5 +143,5 @@ Re-check expected values against the source on the day; pages change. Run each w
 P0 questions pass through the running API and UI, tests pass with no API key, a fresh clone seeds and starts using only README commands, and the final report (10 lines at most) lists what works, what does not, and measured numbers.
 
 ## 9. Living notes (update after each task)
-- Current task: answer accuracy improved; next live Gemini acceptance verification and final judge evidence
-- Changes: 57.1% two-tenant answer accuracy, 100% abstention/routing/guardrail accuracy, offline P0 facts and bus/fee extraction verified
+- Current task: live Gemini acceptance and final judge evidence complete; next final walkthrough and submission check
+- Changes: 78.6% answer accuracy, 30 no-key tests pass, live Gemini P0 RAG/fallback/abstention verified

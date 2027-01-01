@@ -85,7 +85,7 @@
 
 ## T6-T12 final implementation
 - **Built:** Future activation, ticket worker/DLQ, embedding routing, decision/PII/URL safety, Pydantic upsert, UI source cards/badges/reset, metrics, two-tenant eval, and temporary-database tests.
-- **Verified by:** 30 pytest tests pass. Clean 21-query eval reports 57.1% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy and 100% guardrail accuracy.
+- **Verified by:** 30 no-key pytest tests pass. Clean 21-query eval reports 78.6% answer-source accuracy, 100% abstention accuracy, 95.2% routing accuracy and 100% guardrail accuracy. Live Gemini P0 verification included RAG, fallback and abstention outcomes.
 - **Still needed:** Improve semantic answer coverage and rerun live Gemini acceptance questions.
 - **How to improve:** Calibrate retrieval, add missing current IITH source text, and tune answer prompt against the rebuilt eval set.
 
