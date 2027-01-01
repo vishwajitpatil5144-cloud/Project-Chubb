@@ -46,8 +46,6 @@ class UpsertIn(BaseModel):
 
 @app.on_event("startup")
 def startup():
-    import os
-    os.environ.pop("GEMINI_API_KEY",None)
     init_db(system.db)
     try:
         from seed_data import seed

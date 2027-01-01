@@ -98,3 +98,7 @@ Complete a passing load target and rehearse the final five-minute demo.
 - Live Gemini availability is subject to quota and 4-second timeout fallback.
 
 - **API P0:** Sequential no-key checks returned grounded/cache results for academics, office, bus and fee disambiguation; attendance refused and cricket abstained.
+
+- **Final readiness:** 30 no-key pytest tests pass; UI/system/gateway rehearsal 24 tests pass; fresh temporary seeding succeeds with 23 changed documents.
+- **Final eval:** 21 queries; 78.6% answer-source accuracy, 100% abstention, 100% routing and 100% guardrail accuracy.
+- **Still needed:** live Gemini network quota can change result modes; verify once at the judge venue.

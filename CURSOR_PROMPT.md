@@ -143,5 +143,5 @@ Re-check expected values against the source on the day; pages change. Run each w
 P0 questions pass through the running API and UI, tests pass with no API key, a fresh clone seeds and starts using only README commands, and the final report (10 lines at most) lists what works, what does not, and measured numbers.
 
 ## 9. Living notes (update after each task)
-- Current task: final evidence complete; passing load target still needed
-- Changes: 30 no-key tests pass, 92.9% eval accuracy, load test 1,000/1,000 with 0 errors at 100 concurrency
+- Current task: implementation complete; ready for judge rehearsal with live Gemini optional
+- Changes: 30 tests pass, 78.6% eval accuracy, load test 0 errors, fresh seeding verified

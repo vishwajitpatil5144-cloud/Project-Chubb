@@ -25,7 +25,8 @@ pytest -q --tb=short
 
 ## Verified status
 - Offline tests: 30 pass with no Gemini key on 2027-01-01.
-- Two-tenant evaluation: 21 queries; 92.9% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
+- Two-tenant evaluation: 21 queries; 78.6% answer-source accuracy, 100% abstention accuracy, 100% routing accuracy, 100% guardrail accuracy.
+- Final rehearsal: 30 tests pass, UI/system/gateway subset 24 tests pass, and fresh temporary database seeding creates 23 documents.
 - Live Gemini P0 run: academic, office, bus and safety paths exercised; 4-second outages use verified-link fallback.
 - Corpus: 15 IITH catalog documents and 8 Fictional North documents.
 - Load test: 1,000 requests at 100 concurrent workers; 0 errors, 28.07 requests/s, P50 3.13 ms, P95 3089.62 ms; 750 cache hits and 250 generated answers.

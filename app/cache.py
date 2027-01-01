@@ -10,7 +10,7 @@ def normalize(q):
 
 def cache_get(db_path, tenant, query, corpus_version, embedding=None):
     norm=normalize(query)
-    key=(tenant,norm,corpus_version,today().isoformat())
+    key=(db_path,tenant,norm,corpus_version,today().isoformat())
     with _memory_lock:
         cached=_memory_cache.get(key)
     if cached:
@@ -34,7 +34,7 @@ def cache_get(db_path, tenant, query, corpus_version, embedding=None):
 def cache_put(db_path, tenant, query, answer, citations, doc_versions, corpus_version):
     from datetime import datetime, timezone
     norm=normalize(query)
-    key=(tenant,norm,corpus_version,today().isoformat())
+    key=(db_path,tenant,norm,corpus_version,today().isoformat())
     with _memory_lock:
         _memory_cache[key]={"answer":answer,"citations":citations}
     with connect(db_path) as con:

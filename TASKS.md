@@ -32,3 +32,4 @@
 | T11-EVAL | P2 | MUST | done | 21-query eval: 85.7% answer, 100% abstention/routing/guardrail; API health verified; load run measured 289 failures |
 | T11-LOAD | P2 | MUST | done | 1,000 requests/100 concurrency; 0 errors; 28.07 RPS; P50 3.13 ms; P95 3089.62 ms |
 | T12-DOCS | P2 | MUST | done | README, architecture, walkthrough, code tour and status rewritten to measured behavior |
+| T12-FINAL | P2 | MUST | done | 30-test suite, 24 UI/system/gateway tests, fresh-seed and final eval verified |
