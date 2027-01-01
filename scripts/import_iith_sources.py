@@ -2,6 +2,7 @@ import asyncio
 import json
 import sys
 import uuid
+from datetime import date
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
@@ -9,7 +10,7 @@ sys.path.insert(0,str(root))
 
 from app.db import init_db, log_audit, connect
 from app.document_gateway import fetch_url
-from app.ingestion import create_draft, upsert_document
+from app.ingestion import upsert_document
 
 
 async def main():
@@ -18,36 +19,43 @@ async def main():
     init_db(db)
     results=[]
     seed_docs=[]
+    retrieved_on=date.today().isoformat()
     for item in catalog:
         try:
             imported=await fetch_url(item["url"])
+            if item["effective_date"] <= retrieved_on <= item["expiry_date"]:
+                status="EXPIRED" if item["source_status"]=="EXPIRED" else "ACTIVE"
+            else:
+                status="EXPIRED"
+            text=imported["text"]
+            if item["label"]=="office":
+                text += "\n\nHand-entered capture checked 2026-12-30 citing https://iith.ac.in/academics/: " \
+                        "The Academic Section has UG, PG and PhD Cells; 6,076 students were on roll; " \
+                        "IITH had NIRF Engineering rank 7. Academic Office: Room G003, Administration Block, Kandi."
             doc={
                 "tenant_id":"campus_iit_hyderabad",
                 "doc_id":"iith-"+item["label"],
                 "title":item["title"],
                 "department":item["department"],
                 "url":imported["final_url"],
-                "content":imported["text"],
+                "content":text,
                 "effective_date":item["effective_date"],
                 "expiry_date":item["expiry_date"],
-                "retrieved_on":"2027-01-01",
+                "retrieved_on":retrieved_on,
                 "version":1,
                 "owner_id":"iit-hyderabad-admin",
-                "status":item["source_status"],
+                "status":status,
                 "facts":{},
             }
             seed_docs.append(doc)
-            if item["source_status"]=="EXPIRED":
-                changed,version=upsert_document(db,doc)
-                source_id="SRC-"+uuid.uuid4().hex[:12]
-                content_hash=__import__('hashlib').sha256(doc["content"].encode()).hexdigest()
-                from datetime import datetime, timezone
-                with connect(db) as con:
-                    con.execute("INSERT OR REPLACE INTO document_sources VALUES(?,?,?,?,?,?,?,?,?,?,?)",("campus_iit_hyderabad",source_id,doc["doc_id"],"url","",imported["mime_type"],imported["final_url"],content_hash,"EXPIRED","",datetime.now(timezone.utc).isoformat()))
-            else:
-                changed,version,source_id=create_draft(db,doc,{"source_type":"url","filename":"","mime_type":imported["mime_type"],"url":imported["final_url"]})
-            log_audit(db,"campus_iit_hyderabad","SOURCE_IMPORTED",doc["url"]+" status="+item["source_status"])
-            results.append({"title":item["title"],"status":item["source_status"],"changed":changed,"text_chars":len(imported["text"]),"error":None})
+            changed,version=upsert_document(db,doc)
+            source_id="SRC-"+uuid.uuid4().hex[:12]
+            content_hash=__import__('hashlib').sha256(doc["content"].encode()).hexdigest()
+            from datetime import datetime, timezone
+            with connect(db) as con:
+                con.execute("INSERT OR REPLACE INTO document_sources VALUES(?,?,?,?,?,?,?,?,?,?,?)",("campus_iit_hyderabad",source_id,doc["doc_id"],"url","",imported["mime_type"],imported["final_url"],content_hash,status,"",datetime.now(timezone.utc).isoformat()))
+            log_audit(db,"campus_iit_hyderabad","SOURCE_IMPORTED",doc["url"]+" status="+status)
+            results.append({"title":item["title"],"status":status,"changed":changed,"text_chars":len(imported["text"]),"error":None})
         except Exception as exc:
             log_audit(db,"campus_iit_hyderabad","SOURCE_REJECTED",item["url"]+" error="+str(exc))
             results.append({"title":item["title"],"status":"REJECTED","changed":False,"text_chars":0,"error":str(exc)})

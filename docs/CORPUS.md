@@ -18,6 +18,6 @@
 ## Review notes
 
 - The official 2027 fee PDF is dated for the January-June 2027 semester. It lists UG July 2025 batch totals of ₹1,45,030 for GEN/OBC and ₹45,030 for SC/ST/PH. The foreign-national entry must be checked in the cited PDF before answering.
-- The academics page identifies UG, PG and PhD Cells and shows 6,076 students on roll and NIRF Engineering rank 7 in the 30 December 2026 capture.
+- The academics page identifies UG, PG and PhD Cells and shows 6,076 students on roll and NIRF Engineering rank 7 in the 30 December 2026 capture. This was added as a hand-entered dated note in the canonical IITH office seed.
 - The academic office location is Room G003, Administration Block, Kandi.
 - No student transport-pass source was found in the official catalog; the system does not invent a transport-pass policy.

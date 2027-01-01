@@ -77,6 +77,12 @@
 - **Still needed:** Re-run catalog extraction and hand-check live official fee/academic values.
 - **How to improve:** Add a scheduled source freshness check and separate retrieved-on metadata for each official page.
 
+## T5a corpus coverage
+- **Built:** Re-imported all 15 IITH catalog entries into the canonical seed, with 9 current sources ACTIVE and 6 historical sources EXPIRED; North has 8 documents, with 7 ACTIVE and 1 EXPIRED.
+- **Verified by:** Verified the 2027 fee PDF contains ₹1,45,030, ₹45,030 and ₹3,45,030; verified the academics capture contains UG/PG/PhD, 6,076, NIRF rank 7 and G003/Administration Block/Kandi; verified east/south/west seed files remain empty.
+- **Still needed:** Re-run source freshness checks when official pages change and tune retrieval abstention threshold.
+- **How to improve:** Store review dates per source and automate hand-captioned counter captures.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 

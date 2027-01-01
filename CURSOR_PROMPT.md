@@ -143,6 +143,6 @@ Re-check expected values against the source on the day; pages change. Run each w
 P0 questions pass through the running API and UI, tests pass with no API key, a fresh clone seeds and starts using only README commands, and the final report (10 lines at most) lists what works, what does not, and measured numbers.
 
 ## 9. Living notes (update after each task)
-- Current task: T5 complete; next T6 versions and publication activation
-- Changes: seeded North fixtures, real-date default, campus switcher and corpus review
-- Traps: never use North or fictional facts for IIT Hyderabad answers
+- Current task: T5a complete; next T6 versions and publication activation
+- Changes: imported 15 IITH sources, normalized statuses, added North 8-doc corpus and hand-entered academics capture
+- Traps: never treat expired or fictional documents as current IITH evidence
