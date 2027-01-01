@@ -17,6 +17,7 @@ async def main():
     db=str(root/"campusassist.db")
     init_db(db)
     results=[]
+    seed_docs=[]
     for item in catalog:
         try:
             imported=await fetch_url(item["url"])
@@ -29,10 +30,13 @@ async def main():
                 "content":imported["text"],
                 "effective_date":item["effective_date"],
                 "expiry_date":item["expiry_date"],
+                "retrieved_on":"2027-01-01",
+                "version":1,
                 "owner_id":"iit-hyderabad-admin",
                 "status":item["source_status"],
                 "facts":{},
             }
+            seed_docs.append(doc)
             if item["source_status"]=="EXPIRED":
                 changed,version=upsert_document(db,doc)
                 source_id="SRC-"+uuid.uuid4().hex[:12]
@@ -48,6 +52,9 @@ async def main():
             log_audit(db,"campus_iit_hyderabad","SOURCE_REJECTED",item["url"]+" error="+str(exc))
             results.append({"title":item["title"],"status":"REJECTED","changed":False,"text_chars":0,"error":str(exc)})
     print({"imported":sum(r["changed"] for r in results),"rejected":sum(r["status"]=="REJECTED" for r in results),"results":results})
+    (root/"seed_data/campus_iit_hyderabad.json").write_text(json.dumps(seed_docs,ensure_ascii=False,indent=2),encoding="utf-8")
+
+# Source catalog is maintained in seed_data/iit_hyderabad_sources.json
 
 if __name__=="__main__":
     asyncio.run(main())

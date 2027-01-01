@@ -102,6 +102,15 @@ Stack: FastAPI, SQLite, Streamlit, Gemini via `google-genai` (model `gemini-3.5-
 - Make `today()` use the real date unless `APP_TODAY` is set; remove the frozen value from `.env.example`.
 - State in the UI: unofficial student prototype, not endorsed by IIT Hyderabad.
 
+**T5a. Corpus coverage** (do with T5, after T2). The seed files hold only `[]`; the source catalog has 14 URLs and no text.
+- One script imports every catalog URL plus the 2027 fee PDF and writes the extracted text to the IITH seed file. Fields: `doc_id, title, department, url, content, effective_date, expiry_date, version, owner_id, status, retrieved_on`.
+- Every topic needs a current official source: fees, registration, attendance, marksheets and transcripts, hostel, scholarships, transport, department contacts. Find missing ones on `iith.ac.in` only, following links from the academics and students pages.
+- Old material (2022 booklet, 2023 hostel FAQ, 2024 fees, past calendars) is stored as `EXPIRED` unless the page shows it still applies.
+- Where no end date is published, set a review date and mark it as the team's assumption.
+- If a topic has no official source (for example a student transport pass), add none; the system must abstain.
+- `campus_north`: 8 fictional documents covering the same topics, including one expired notice. Leave no other empty campus files.
+- Write `docs/CORPUS.md`: a table of topic, document, URL, date retrieved, status, gaps. Check by hand at least the fee figures, dates and contacts against the source.
+
 ### P1: required behaviour
 **T6. Versions** (`ingestion.py`). Drafts never touch the live row. The previous version stays live until a new one takes effect, and future versions activate without a manual step.
 
@@ -134,6 +143,6 @@ Re-check expected values against the source on the day; pages change. Run each w
 P0 questions pass through the running API and UI, tests pass with no API key, a fresh clone seeds and starts using only README commands, and the final report (10 lines at most) lists what works, what does not, and measured numbers.
 
 ## 9. Living notes (update after each task)
-- Current task: T4 complete; next T5 data/campus seeding
-- Changes: reused Gemini client, fallback not cached, citations deduplicated
-- Traps: never label fallback text RAG_GENERATED
+- Current task: T5 complete; next T6 versions and publication activation
+- Changes: seeded North fixtures, real-date default, campus switcher and corpus review
+- Traps: never use North or fictional facts for IIT Hyderabad answers

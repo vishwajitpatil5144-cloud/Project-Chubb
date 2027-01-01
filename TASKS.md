@@ -14,6 +14,7 @@
 | T4-1 | 4 | MUST | done | Routing and wrong-campus auth pass |
 | T4-ANSWER | P0 | MUST | done | Reused Gemini client, 4-second timeout and fallback no-cache behavior verified |
 | T5-1 | 5 | SHOULD | done | Streamlit UI booted on port 8501 |
+| T5-DATA | P0 | MUST | done | Two-campus seed, real today, North fixtures and corpus review created |
 | T6-1 | 6 | MUST | done | 40-query evaluation and 1,000-request load recorded |
 | T7-1 | 7 | MUST | done | Documents and live-twist responses updated |
 | T7-2 | 7 | MUST | done | Live Gemini query returned RAG_GENERATED with citations |

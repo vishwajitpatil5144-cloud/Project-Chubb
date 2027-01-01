@@ -1,15 +1,19 @@
 import streamlit as st
 import httpx
+import os
 
 API="http://127.0.0.1:8000"
-st.set_page_config(page_title="IIT Hyderabad CampusAssist",layout="wide")
-st.sidebar.title("IIT Hyderabad CampusAssist")
-tenant=st.sidebar.selectbox("Campus",["campus_iit_hyderabad"])
+st.set_page_config(page_title="CampusAssist",layout="wide")
+st.sidebar.title("CampusAssist")
+tenant=st.sidebar.selectbox("Campus",["campus_iit_hyderabad","campus_north"],format_func=lambda value:"IIT Hyderabad" if value=="campus_iit_hyderabad" else "Fictional North Campus")
 llm=st.sidebar.toggle("Simulate LLM outage",False)
 retrieval=st.sidebar.toggle("Simulate retrieval outage",False)
 routing=st.sidebar.toggle("Simulate routing failure",False)
 
-token="iit-hyderabad-demo-admin"
+if tenant=="campus_iit_hyderabad":
+    token=os.getenv("ADMIN_TOKEN_CAMPUS_IIT_HYDERABAD","iit-hyderabad-demo-admin")
+else:
+    token=os.getenv("ADMIN_TOKEN_CAMPUS_NORTH","north-demo-admin")
 QUICK_QUESTIONS=[
     "How do I apply for an IITH scholarship?",
     "What is the IITH bus schedule?",
@@ -30,7 +34,7 @@ if st.sidebar.button("Live metrics"):
     r=httpx.get(f"{API}/metrics/{tenant}",headers={"X-Admin-Token":token},timeout=5)
     st.sidebar.json(r.json())
 
-st.title("IIT Hyderabad CampusAssist")
+st.title("IIT Hyderabad CampusAssist" if tenant=="campus_iit_hyderabad" else "Fictional North Campus CampusAssist")
 tab_student,tab_admin,tab_queue,tab_load=st.tabs(["Student Helpdesk","Admin","Queue & Audit","Load Simulator"])
 with tab_student:
     st.subheader("Student Helpdesk")
@@ -103,3 +107,4 @@ with tab_queue:
 with tab_load:
     st.subheader("Load Simulator")
     st.caption("Run scripts/load_test.py for the 1,000-request, 100-concurrency load test.")
+st.caption("Unofficial student prototype. Not endorsed by IIT Hyderabad.")

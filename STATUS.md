@@ -71,6 +71,12 @@
 - **Still needed:** Live Gemini answer quality and citation prompt verification.
 - **How to improve:** Token-usage metrics and generation concurrency limits.
 
+## T5 data and campuses
+- **Built:** The IITH and Fictional North campus seeds, an environment-based campus switcher, real-date default, and corpus review were added.
+- **Verified by:** North seed has eight documents, including one expired transport notice; empty east/south/west seed files remain empty.
+- **Still needed:** Re-run catalog extraction and hand-check live official fee/academic values.
+- **How to improve:** Add a scheduled source freshness check and separate retrieved-on metadata for each official page.
+
 ## Next step
 Rehearse the walkthrough and check Unstop submission details before 1 January.
 
